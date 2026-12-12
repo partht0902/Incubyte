@@ -106,4 +106,33 @@ describe('POST /api/events/:id/book (integration)', () => {
     expect(res.status).toBe(409);
     expect((res.body as { error: { code: string } }).error.code).toBe('INSUFFICIENT_SEATS');
   });
+
+  it('lists caller bookings on GET /api/bookings/me and cancels on POST /api/bookings/:id/cancel', async () => {
+    const bookRes = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+    expect(bookRes.status).toBe(201);
+    const bookingId = (bookRes.body as { booking: { id: string } }).booking.id;
+
+    const myRes = await request(app)
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(myRes.status).toBe(200);
+    expect((myRes.body as { bookings: Array<{ id: string }> }).bookings).toHaveLength(1);
+
+    const cancelRes = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(cancelRes.status).toBe(200);
+    expect((cancelRes.body as { booking: { status: string } }).booking.status).toBe('CANCELLED');
+
+    const doubleCancel = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(doubleCancel.status).toBe(409);
+
+    const updatedEvent = await testPrisma.event.findUnique({ where: { id: eventId } });
+    expect(updatedEvent?.seatsAvailable).toBe(4);
+  });
 });

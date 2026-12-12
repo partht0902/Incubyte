@@ -51,12 +51,47 @@ class FakeBookingRepository implements IBookingRepository {
     return Promise.resolve({ outcome: 'BOOKED', booking });
   }
 
-  findByUser(_userId: string): Promise<BookingWithEvent[]> {
-    return Promise.resolve([]);
+  findByUser(userId: string): Promise<BookingWithEvent[]> {
+    const result = this.bookings
+      .filter((b) => b.userId === userId)
+      .sort((a, b) => b.bookedAt.getTime() - a.bookedAt.getTime())
+      .map((b) => {
+        const evt = this.events.find((e) => e.id === b.eventId)!;
+        return {
+          ...b,
+          event: {
+            id: evt.id,
+            code: evt.code,
+            name: evt.name,
+            venue: evt.venue,
+            category: evt.category,
+            startsAt: evt.startsAt,
+          },
+        };
+      });
+    return Promise.resolve(result);
   }
 
-  cancelAtomic(_bookingId: string, _userId: string, _now: Date): Promise<CancelAtomicResult> {
-    return Promise.resolve({ outcome: 'NOT_FOUND' });
+  cancelAtomic(bookingId: string, userId: string, now: Date): Promise<CancelAtomicResult> {
+    const booking = this.bookings.find((b) => b.id === bookingId);
+    if (!booking) {
+      return Promise.resolve({ outcome: 'NOT_FOUND' });
+    }
+    if (booking.userId !== userId) {
+      return Promise.resolve({ outcome: 'NOT_OWNER' });
+    }
+    const event = this.events.find((e) => e.id === booking.eventId)!;
+    if (event.startsAt.getTime() <= now.getTime()) {
+      return Promise.resolve({ outcome: 'ALREADY_STARTED' });
+    }
+    if (booking.status === 'CANCELLED') {
+      return Promise.resolve({ outcome: 'ALREADY_CANCELLED' });
+    }
+
+    booking.status = 'CANCELLED';
+    booking.cancelledAt = now;
+    event.seatsAvailable += booking.tickets;
+    return Promise.resolve({ outcome: 'CANCELLED', booking });
   }
 }
 
@@ -161,5 +196,71 @@ describe('BookingService.book', () => {
     upcomingEvent.ticketPrice = 200000;
     expect(repo.bookings[0]?.unitPrice).toBe(150000);
     expect(repo.bookings[0]?.totalPrice).toBe(750000);
+  });
+
+  describe('listMyBookings', () => {
+    it('returns only the caller bookings sorted newest first with event summary', async () => {
+      const clock = new FakeClock(new Date('2026-12-12T10:00:00.000Z'));
+      const svcEarly = new BookingService(repo, clock);
+      await svcEarly.book({ userId: 'user-1', eventId: upcomingEvent.id, tickets: 1 });
+
+      const svcLate = new BookingService(
+        repo,
+        new FakeClock(new Date('2026-12-12T11:00:00.000Z')),
+      );
+      await svcLate.book({ userId: 'user-1', eventId: upcomingEvent.id, tickets: 2 });
+      await svcLate.book({ userId: 'user-2', eventId: upcomingEvent.id, tickets: 1 });
+
+      const user1Bookings = await service.listMyBookings('user-1');
+      expect(user1Bookings).toHaveLength(2);
+      expect(user1Bookings.map((b) => b.tickets)).toEqual([2, 1]);
+      expect(user1Bookings[0]?.event.code).toBe('ROCK-1');
+    });
+  });
+
+  describe('cancel', () => {
+    it('throws 404 BOOKING_NOT_FOUND for missing booking', async () => {
+      await expect(service.cancel('missing-id', 'user-1')).rejects.toMatchObject({
+        statusCode: 404,
+        code: 'BOOKING_NOT_FOUND',
+      });
+    });
+
+    it('throws 403 NOT_BOOKING_OWNER when another user tries to cancel', async () => {
+      const b = await service.book({ userId: 'user-1', eventId: upcomingEvent.id, tickets: 2 });
+
+      await expect(service.cancel(b.id, 'user-2')).rejects.toMatchObject({
+        statusCode: 403,
+        code: 'NOT_BOOKING_OWNER',
+      });
+      expect(upcomingEvent.seatsAvailable).toBe(3);
+    });
+
+    it('throws 409 EVENT_ALREADY_STARTED when startsAt <= now (including exact boundary)', async () => {
+      const b = await service.book({ userId: 'user-1', eventId: upcomingEvent.id, tickets: 2 });
+      upcomingEvent.startsAt = new Date(fixedNow.getTime());
+
+      await expect(service.cancel(b.id, 'user-1')).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'EVENT_ALREADY_STARTED',
+      });
+      expect(upcomingEvent.seatsAvailable).toBe(3);
+    });
+
+    it('cancels booking, restores seats, and rejects double cancel with 409 ALREADY_CANCELLED', async () => {
+      const b = await service.book({ userId: 'user-1', eventId: upcomingEvent.id, tickets: 2 });
+      expect(upcomingEvent.seatsAvailable).toBe(3);
+
+      const cancelled = await service.cancel(b.id, 'user-1');
+      expect(cancelled.status).toBe('CANCELLED');
+      expect(cancelled.cancelledAt).toEqual(fixedNow);
+      expect(upcomingEvent.seatsAvailable).toBe(5);
+
+      await expect(service.cancel(b.id, 'user-1')).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'ALREADY_CANCELLED',
+      });
+      expect(upcomingEvent.seatsAvailable).toBe(5);
+    });
   });
 });
