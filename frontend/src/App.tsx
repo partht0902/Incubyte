@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -28,7 +29,7 @@ export function App() {
                 path="/"
                 element={
                   <ProtectedRoute>
-                    <div className="text-sm text-ink-muted">Dashboard</div>
+                    <DashboardPage />
                   </ProtectedRoute>
                 }
               />
