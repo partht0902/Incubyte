@@ -23,4 +23,29 @@ export class BookingController {
       next(err);
     }
   };
+
+  listMine = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError();
+      }
+      const bookings = await this.bookingService.listMyBookings(req.user.id);
+      res.status(200).json({ bookings });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  cancel = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError();
+      }
+      const { id } = req.params as { id: string };
+      const booking = await this.bookingService.cancel(id, req.user.id);
+      res.status(200).json({ booking });
+    } catch (err) {
+      next(err);
+    }
+  };
 }

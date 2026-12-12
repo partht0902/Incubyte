@@ -69,8 +69,42 @@ export class PrismaBookingRepository implements IBookingRepository {
     });
   }
 
-  async cancelAtomic(_bookingId: string, _userId: string, _now: Date): Promise<CancelAtomicResult> {
-    // Implemented in Step 8
-    return Promise.resolve({ outcome: 'NOT_FOUND' });
+  async cancelAtomic(bookingId: string, userId: string, now: Date): Promise<CancelAtomicResult> {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.booking.findUnique({
+        where: { id: bookingId },
+        include: { event: { select: { startsAt: true } } },
+      });
+
+      if (!existing) {
+        return { outcome: 'NOT_FOUND' };
+      }
+      if (existing.userId !== userId) {
+        return { outcome: 'NOT_OWNER' };
+      }
+      if (existing.event.startsAt.getTime() <= now.getTime()) {
+        return { outcome: 'ALREADY_STARTED' };
+      }
+
+      // Conditional status transition guarantees seats are restored at most once
+      const updated = await tx.booking.updateMany({
+        where: { id: bookingId, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED', cancelledAt: now },
+      });
+
+      if (updated.count === 0) {
+        return { outcome: 'ALREADY_CANCELLED' };
+      }
+
+      await tx.event.update({
+        where: { id: existing.eventId },
+        data: { seatsAvailable: { increment: existing.tickets } },
+      });
+
+      const cancelledBooking = await tx.booking.findUniqueOrThrow({
+        where: { id: bookingId },
+      });
+      return { outcome: 'CANCELLED', booking: cancelledBooking };
+    });
   }
 }
