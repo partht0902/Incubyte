@@ -29,6 +29,7 @@ const app = createApp({
   eventService,
   bookingService,
   jwtSecret: env.JWT_SECRET,
+  corsOrigin: env.CORS_ORIGIN,
 });
 
 app.listen(env.PORT, () => {

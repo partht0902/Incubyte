@@ -1,0 +1,47 @@
+> event-booking-backend@1.0.0 test:coverage (unit + health; integration suites require Docker Postgres)
+
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/validate.test.ts
+PASS tests/unit/bookingService.test.ts
+PASS tests/unit/eventService.test.ts
+PASS tests/unit/authMiddleware.test.ts
+PASS tests/unit/authService.test.ts
+PASS tests/integration/health.test.ts
+PASS tests/unit/appHardening.test.ts
+
+------------------------|---------|----------|---------|---------|----------------------
+File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+------------------------|---------|----------|---------|---------|----------------------
+All files               |   68.01 |    72.34 |   66.66 |   68.01 |
+ src                    |      70 |    29.41 |     100 |      70 |
+  app.ts                |      70 |    29.41 |     100 |      70 | 40,48-65,70-74,78-79
+ src/controllers        |    4.93 |        0 |       0 |    4.93 |
+  auth.controller.ts    |    7.14 |      100 |       0 |    7.14 | 6-24
+  booking.controller.ts |     7.4 |        0 |       0 |     7.4 | 7-48
+  event.controller.ts   |     2.5 |      100 |       0 |     2.5 | 12-75
+ src/errors             |     100 |        0 |     100 |     100 |
+  AppError.ts           |     100 |        0 |     100 |     100 | 23-29
+ src/middleware         |   96.36 |     90.9 |     100 |   96.36 |
+  authenticate.ts       |   88.23 |       75 |     100 |   88.23 | 15-16
+  errorHandler.ts       |     100 |      100 |     100 |     100 |
+  requireRole.ts        |     100 |      100 |     100 |     100 |
+  validate.ts           |     100 |      100 |     100 |     100 |
+ src/routes             |   51.16 |        0 |      40 |   51.16 |
+  auth.routes.ts        |      50 |      100 |       0 |      50 | 7-12
+  booking.routes.ts     |      50 |      100 |       0 |      50 | 8-19
+  event.routes.ts       |   36.84 |        0 |       0 |   36.84 | 22-61
+  health.routes.ts      |     100 |      100 |     100 |     100 |
+ src/schemas            |   93.33 |      100 |       0 |   93.33 |
+  auth.schema.ts        |     100 |      100 |     100 |     100 |
+  booking.schema.ts     |     100 |      100 |     100 |     100 |
+  event.schema.ts       |   88.88 |      100 |       0 |   88.88 | 25
+ src/services           |   96.19 |       92 |     100 |   96.19 |
+  auth.service.ts       |     100 |      100 |     100 |     100 |
+  booking.service.ts    |     100 |      100 |     100 |     100 |
+  event.service.ts      |   93.22 |    88.23 |     100 |   93.22 | 133,136,139,142
+ src/utils              |    87.5 |     87.5 |     100 |    87.5 |
+  jwt.ts                |    87.5 |     87.5 |     100 |    87.5 | 27,30
+------------------------|---------|----------|---------|---------|----------------------
+
+Test Suites: 8 passed, 8 total
+Tests:       61 passed, 61 total
