@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { AdminPage } from './pages/AdminPage';
 import { BookingsPage } from './pages/BookingsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
@@ -48,7 +49,7 @@ export function App() {
                   path="/admin"
                   element={
                     <AdminRoute>
-                      <div className="text-sm text-ink-muted">Admin</div>
+                      <AdminPage />
                     </AdminRoute>
                   }
                 />

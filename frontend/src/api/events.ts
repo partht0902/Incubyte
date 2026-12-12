@@ -53,3 +53,32 @@ export function searchEvents(params: EventSearchParams): Promise<PaginatedEvents
   qs.set('limit', String(params.limit ?? 12));
   return apiFetch(`/api/events/search?${qs.toString()}`);
 }
+
+export interface UpsertEventPayload {
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: string;
+  ticketPrice: number;
+  totalSeats: number;
+}
+
+export function createEvent(payload: UpsertEventPayload): Promise<{ event: EventItem }> {
+  return apiFetch('/api/events', { method: 'POST', body: payload });
+}
+
+export function updateEvent(
+  id: string,
+  payload: Partial<UpsertEventPayload>,
+): Promise<{ event: EventItem }> {
+  return apiFetch(`/api/events/${id}`, { method: 'PUT', body: payload });
+}
+
+export function deleteEvent(id: string): Promise<void> {
+  return apiFetch(`/api/events/${id}`, { method: 'DELETE' });
+}
+
+export function addSeatsToEvent(id: string, seats: number): Promise<{ event: EventItem }> {
+  return apiFetch(`/api/events/${id}/add-seats`, { method: 'POST', body: { seats } });
+}
