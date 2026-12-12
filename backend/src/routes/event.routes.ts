@@ -1,0 +1,36 @@
+import { Router } from 'express';
+import type { EventController } from '../controllers/event.controller';
+import { authenticate } from '../middleware/authenticate';
+import { requireRole } from '../middleware/requireRole';
+import { validate } from '../middleware/validate';
+import {
+  createEventSchema,
+  eventIdParamSchema,
+  listEventsQuerySchema,
+  updateEventSchema,
+} from '../schemas/event.schema';
+
+export function createEventRouter(controller: EventController, jwtSecret: string): Router {
+  const router = Router();
+  const auth = authenticate(jwtSecret);
+  const adminOnly = requireRole('ADMIN');
+
+  router.get('/', auth, validate({ query: listEventsQuerySchema }), controller.listUpcoming);
+  router.post('/', auth, adminOnly, validate({ body: createEventSchema }), controller.create);
+  router.put(
+    '/:id',
+    auth,
+    adminOnly,
+    validate({ params: eventIdParamSchema, body: updateEventSchema }),
+    controller.update,
+  );
+  router.delete(
+    '/:id',
+    auth,
+    adminOnly,
+    validate({ params: eventIdParamSchema }),
+    controller.delete,
+  );
+
+  return router;
+}
