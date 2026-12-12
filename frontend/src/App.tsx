@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { BookingsPage } from './pages/BookingsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -39,7 +40,7 @@ export function App() {
                   path="/bookings"
                   element={
                     <ProtectedRoute>
-                      <div className="text-sm text-ink-muted">My Bookings</div>
+                      <BookingsPage />
                     </ProtectedRoute>
                   }
                 />
