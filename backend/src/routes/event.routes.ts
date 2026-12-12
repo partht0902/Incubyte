@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import type { BookingController } from '../controllers/booking.controller';
 import type { EventController } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { requireRole } from '../middleware/requireRole';
 import { validate } from '../middleware/validate';
+import { bookTicketsSchema } from '../schemas/booking.schema';
 import {
   createEventSchema,
   eventIdParamSchema,
@@ -11,7 +13,11 @@ import {
   updateEventSchema,
 } from '../schemas/event.schema';
 
-export function createEventRouter(controller: EventController, jwtSecret: string): Router {
+export function createEventRouter(
+  controller: EventController,
+  jwtSecret: string,
+  bookingController?: BookingController,
+): Router {
   const router = Router();
   const auth = authenticate(jwtSecret);
   const adminOnly = requireRole('ADMIN');
@@ -34,6 +40,15 @@ export function createEventRouter(controller: EventController, jwtSecret: string
     validate({ params: eventIdParamSchema }),
     controller.delete,
   );
+
+  if (bookingController) {
+    router.post(
+      '/:id/book',
+      auth,
+      validate({ params: eventIdParamSchema, body: bookTicketsSchema }),
+      bookingController.book,
+    );
+  }
 
   return router;
 }
