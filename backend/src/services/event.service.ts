@@ -28,6 +28,18 @@ export interface UpdateEventInput {
   totalSeats?: number;
 }
 
+export interface SearchEventsInput {
+  q?: string;
+  venue?: string;
+  category?: EventCategory;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+  page: number;
+  limit: number;
+}
+
 function normalizeEventCode(code: string): string {
   return code.trim().toUpperCase();
 }
@@ -65,6 +77,30 @@ export class EventService {
       now: this.clock.now(),
       page: params.page,
       limit: params.limit,
+    });
+  }
+
+  async search(input: SearchEventsInput): Promise<PaginatedEvents> {
+    if (
+      input.minPrice !== undefined &&
+      input.maxPrice !== undefined &&
+      input.minPrice > input.maxPrice
+    ) {
+      throw new BadRequestError(
+        'INVALID_PRICE_RANGE',
+        'minPrice cannot be greater than maxPrice',
+      );
+    }
+
+    if (input.from && input.to && input.from.getTime() > input.to.getTime()) {
+      throw new BadRequestError('INVALID_DATE_RANGE', 'from date cannot be after to date');
+    }
+
+    return this.eventRepo.search({
+      ...input,
+      q: input.q?.trim() || undefined,
+      venue: input.venue?.trim() || undefined,
+      now: this.clock.now(),
     });
   }
 

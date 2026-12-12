@@ -35,6 +35,19 @@ export const listEventsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(12),
 });
 
+export const searchEventsQuerySchema = z.object({
+  q: z.string().trim().optional(),
+  venue: z.string().trim().optional(),
+  category: z.enum(eventCategories).optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  minPrice: z.coerce.number().int().min(0).optional(),
+  maxPrice: z.coerce.number().int().min(0).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(12),
+});
+
 export type CreateEventBody = z.infer<typeof createEventSchema>;
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;

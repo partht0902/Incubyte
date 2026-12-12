@@ -43,11 +43,25 @@ export interface PaginatedEvents {
   totalPages: number;
 }
 
+export interface SearchEventsRepoParams {
+  now: Date;
+  q?: string;
+  venue?: string;
+  category?: EventCategory;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+  page: number;
+  limit: number;
+}
+
 export interface IEventRepository {
   findById(id: string): Promise<EventRecord | null>;
   findByCode(code: string): Promise<EventRecord | null>;
   create(input: CreateEventRepoInput): Promise<EventRecord>;
   listUpcoming(params: { now: Date; page: number; limit: number }): Promise<PaginatedEvents>;
+  search(params: SearchEventsRepoParams): Promise<PaginatedEvents>;
   update(id: string, input: UpdateEventRepoInput): Promise<EventRecord>;
   hasConfirmedBookings(eventId: string): Promise<boolean>;
   delete(id: string): Promise<void>;

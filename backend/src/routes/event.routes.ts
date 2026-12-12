@@ -7,6 +7,7 @@ import {
   createEventSchema,
   eventIdParamSchema,
   listEventsQuerySchema,
+  searchEventsQuerySchema,
   updateEventSchema,
 } from '../schemas/event.schema';
 
@@ -16,6 +17,8 @@ export function createEventRouter(controller: EventController, jwtSecret: string
   const adminOnly = requireRole('ADMIN');
 
   router.get('/', auth, validate({ query: listEventsQuerySchema }), controller.listUpcoming);
+  // Register /search before any /:id routes so 'search' is never captured as an id
+  router.get('/search', auth, validate({ query: searchEventsQuerySchema }), controller.search);
   router.post('/', auth, adminOnly, validate({ body: createEventSchema }), controller.create);
   router.put(
     '/:id',

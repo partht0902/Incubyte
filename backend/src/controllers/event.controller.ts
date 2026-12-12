@@ -1,5 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { CreateEventBody, ListEventsQuery, UpdateEventBody } from '../schemas/event.schema';
+import type {
+  CreateEventBody,
+  ListEventsQuery,
+  SearchEventsQuery,
+  UpdateEventBody,
+} from '../schemas/event.schema';
 import type { EventService } from '../services/event.service';
 
 export class EventController {
@@ -22,6 +27,16 @@ export class EventController {
         page: query.page,
         limit: query.limit,
       });
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const query = req.query as unknown as SearchEventsQuery;
+      const result = await this.eventService.search(query);
       res.status(200).json(result);
     } catch (err) {
       next(err);

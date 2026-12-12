@@ -1,9 +1,10 @@
-import type { PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import type {
   CreateEventRepoInput,
   EventRecord,
   IEventRepository,
   PaginatedEvents,
+  SearchEventsRepoParams,
   UpdateEventRepoInput,
 } from '../event.repository';
 
@@ -29,6 +30,53 @@ export class PrismaEventRepository implements IEventRepository {
 
   async listUpcoming(params: { now: Date; page: number; limit: number }): Promise<PaginatedEvents> {
     const where = { startsAt: { gt: params.now } };
+    const skip = (params.page - 1) * params.limit;
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.event.findMany({
+        where,
+        orderBy: { startsAt: 'asc' },
+        skip,
+        take: params.limit,
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    return {
+      items,
+      total,
+      page: params.page,
+      limit: params.limit,
+      totalPages: Math.max(1, Math.ceil(total / params.limit)),
+    };
+  }
+
+  async search(params: SearchEventsRepoParams): Promise<PaginatedEvents> {
+    const andConditions: Prisma.EventWhereInput[] = [{ startsAt: { gt: params.now } }];
+
+    if (params.q) {
+      andConditions.push({ name: { contains: params.q, mode: 'insensitive' } });
+    }
+    if (params.venue) {
+      andConditions.push({ venue: { contains: params.venue, mode: 'insensitive' } });
+    }
+    if (params.category) {
+      andConditions.push({ category: params.category });
+    }
+    if (params.from) {
+      andConditions.push({ startsAt: { gte: params.from } });
+    }
+    if (params.to) {
+      andConditions.push({ startsAt: { lte: params.to } });
+    }
+    if (params.minPrice !== undefined) {
+      andConditions.push({ ticketPrice: { gte: params.minPrice } });
+    }
+    if (params.maxPrice !== undefined) {
+      andConditions.push({ ticketPrice: { lte: params.maxPrice } });
+    }
+
+    const where: Prisma.EventWhereInput = { AND: andConditions };
     const skip = (params.page - 1) * params.limit;
 
     const [items, total] = await this.prisma.$transaction([
