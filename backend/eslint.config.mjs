@@ -22,6 +22,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'jest.config.ts', 'eslint.config.mjs'],
+    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'jest.config.cjs', 'eslint.config.mjs'],
   },
 );
