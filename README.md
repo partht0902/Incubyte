@@ -1,5 +1,195 @@
 # Event Ticket Booking System
 
-A full-stack Event Ticket Booking System built with strict Test-Driven Development (TDD), Node.js, TypeScript, Express, PostgreSQL, Prisma, React, Vite, and Tailwind CSS.
+A full-stack **Event Ticket Booking System** built with strict **Test-Driven Development (TDD)**, clean layered architecture, atomic PostgreSQL concurrency control, and role-based access control.
 
-> **Work in progress** — following the step-by-step TDD build plan. See [docs/DESIGN.md](docs/DESIGN.md) for architecture and design decisions.
+## 1. Features & Tech Stack
+
+### Features
+- **Authentication & RBAC:** Public registration (always `USER`), login with JWT (`bcrypt` password hashing, enumeration-safe `401` errors), and `ADMIN` seeding via script.
+- **Event Discovery & Search:** Upcoming events sorted chronologically with pagination, debounced search (`300ms`), and URL-synced filters (`q`, `venue`, `category`, date range, price range).
+- **Atomic Ticket Booking:** Ticket stepper (`1..seatsAvailable`), live total calculation, snapshot `unitPrice` at booking time, and race-safe conditional SQL updates inside a PostgreSQL transaction.
+- **My Bookings & Cancellation:** View personal bookings newest-first with status chips (`CONFIRMED` / `CANCELLED`), and cancel before event start with atomic seat restoration.
+- **Admin Management:** Create, edit, delete (guarded against confirmed bookings), and add seats to events with inline server error feedback.
+
+### Tech Stack
+- **Backend (`/backend`):** Node.js 20+, TypeScript (strict), Express, PostgreSQL 16, Prisma ORM, `jsonwebtoken`, `bcrypt`, `zod`, `helmet`, `cors`, `express-rate-limit`, `pino-http`, Jest + Supertest.
+- **Frontend (`/frontend`):** Vite, React 18, TypeScript, Tailwind CSS, React Router, TanStack Query, `react-hook-form` + `zod`, Vitest + React Testing Library.
+- **Tooling & CI:** Docker Compose (dev + test Postgres), ESLint + Prettier, GitHub Actions CI (`.github/workflows/ci.yml`).
+
+---
+
+## 2. Architecture & Data Model
+
+### Layering
+```mermaid
+flowchart LR
+  R["Express Routes<br/>(auth, validate, rate-limit)"] --> C["Controllers<br/>(HTTP boundary only)"]
+  C --> S["Services<br/>(All business rules + Clock)"]
+  S --> RI["Repository Interfaces<br/>(Dependency Inversion)"]
+  RI --> PR["Prisma Repositories<br/>(Queries & Transactions)"]
+  PR --> DB[("PostgreSQL 16")]
+```
+
+- **Dependency Inversion:** Services depend on repository interfaces (`IUserRepository`, `IEventRepository`, `IBookingRepository`) and a `Clock` interface (`now(): Date`). Unit tests inject in-memory fakes and a deterministic clock; production and integration tests inject Prisma repositories.
+- **Data Model:** `User` (`id`, `name`, `email`, `passwordHash`, `role`), `Event` (`id`, `code`, `name`, `venue`, `category`, `startsAt`, `ticketPrice`, `totalSeats`, `seatsAvailable`), and `Booking` (`id`, `userId`, `eventId`, `tickets`, `unitPrice`, `totalPrice`, `bookedAt`, `status`, `cancelledAt`) with PostgreSQL `CHECK` constraints (`0 <= seatsAvailable <= totalSeats`, `tickets >= 1`).
+
+---
+
+## 3. Setup & Running Locally
+
+### Prerequisites
+- Node.js 20+ and npm
+- Docker & Docker Compose
+
+### 1. Start PostgreSQL (Dev & Test)
+```bash
+docker compose up -d
+```
+
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` at the repository root (and adjust secrets if needed):
+```bash
+cp .env.example .env
+```
+
+Default seeded admin credentials from `.env.example`:
+- **Email:** `admin@example.com`
+- **Password:** `AdminPassword123!`
+
+### 3. Backend Setup, Migrations & Seed
+```bash
+cd backend
+npm install
+npx prisma generate
+npx prisma migrate deploy
+npm run prisma:seed
+npm run dev
+```
+The backend API runs at `http://localhost:4000`.
+
+### 4. Frontend Setup
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The frontend dev server runs at `http://localhost:5173` and proxies `/api` to `http://localhost:4000`.
+
+---
+
+## 4. API Reference
+
+All routes except `/api/health`, `/api/auth/register`, and `/api/auth/login` require `Authorization: Bearer <jwt>`.
+
+| Method | Path | Access | Request Body / Query | Responses & Error Codes |
+|---|---|---|---|---|
+| `GET` | `/api/health` | Public | — | `200 { status: "ok" }` |
+| `POST` | `/api/auth/register` | Public | `{ name, email, password }` | `201 { user }`, `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN` |
+| `POST` | `/api/auth/login` | Public | `{ email, password }` | `200 { token, user }`, `401 INVALID_CREDENTIALS` |
+| `GET` | `/api/events` | Auth | `?page=1&limit=12` | `200 { items, total, page, limit, totalPages }`, `401` |
+| `GET` | `/api/events/search` | Auth | `?q&venue&category&from&to&minPrice&maxPrice&page&limit` | `200 { items, ... }`, `400 VALIDATION_ERROR / INVALID_PRICE_RANGE / INVALID_DATE_RANGE` |
+| `POST` | `/api/events` | `ADMIN` | `{ code, name, venue, category, startsAt, ticketPrice, totalSeats }` | `201 { event }`, `400 INVALID_EVENT_DATE`, `403`, `409 EVENT_CODE_TAKEN` |
+| `PUT` | `/api/events/:id` | `ADMIN` | Partial event fields | `200 { event }`, `403`, `404 EVENT_NOT_FOUND`, `409 EVENT_CODE_TAKEN / SEATS_BELOW_BOOKED` |
+| `DELETE` | `/api/events/:id` | `ADMIN` | — | `204`, `403`, `404 EVENT_NOT_FOUND`, `409 EVENT_HAS_BOOKINGS` |
+| `POST` | `/api/events/:id/add-seats` | `ADMIN` | `{ seats }` | `200 { event }`, `400 INVALID_SEAT_COUNT`, `403`, `404 EVENT_NOT_FOUND` |
+| `POST` | `/api/events/:id/book` | Auth | `{ tickets }` | `201 { booking }`, `400 INVALID_TICKET_COUNT`, `404 EVENT_NOT_FOUND`, `409 INSUFFICIENT_SEATS / EVENT_ALREADY_STARTED` |
+| `GET` | `/api/bookings/me` | Auth | — | `200 { bookings }`, `401` |
+| `POST` | `/api/bookings/:id/cancel` | Auth (Owner) | — | `200 { booking }`, `403 NOT_BOOKING_OWNER`, `404 BOOKING_NOT_FOUND`, `409 EVENT_ALREADY_STARTED / ALREADY_CANCELLED` |
+
+Error payload format:
+```json
+{
+  "error": {
+    "code": "STRING_CODE",
+    "message": "Human readable message",
+    "details": []
+  }
+}
+```
+
+---
+
+## 5. Design Decisions
+
+- **Concurrency Strategy:** Booking executes an atomic conditional SQL update (`UPDATE "Event" SET "seatsAvailable" = "seatsAvailable" - $n WHERE id = $id AND "seatsAvailable" >= $n AND "startsAt" > $now`) inside a Prisma transaction, followed by booking creation. Cancellation uses an atomic conditional transition (`status = 'CONFIRMED' -> 'CANCELLED'`) before incrementing `seatsAvailable`.
+- **Money as Integers:** All prices (`ticketPrice`, `unitPrice`, `totalPrice`) are stored and transmitted as integer minor units (paise) and formatted only in the UI.
+- **Delete Policy (Rule 4.6):** Events with any `CONFIRMED` booking return `409 EVENT_HAS_BOOKINGS`; events with only `CANCELLED` bookings delete those historical records alongside the event in a transaction.
+- **Seat-Update Policy (Rule 4.7):** Reducing `totalSeats` below already-booked seats (`totalSeats - seatsAvailable`) returns `409 SEATS_BELOW_BOOKED`; valid updates recalculate `seatsAvailable = newTotal - booked`.
+- **UTC Datetimes:** All timestamps are stored as `timestamptz` in UTC and compared against an injected `Clock`.
+
+---
+
+## 6. Testing & TDD Approach
+
+### Running Tests
+```bash
+# Backend unit tests
+cd backend && npm run test:unit
+
+# Backend integration tests (requires Docker Postgres test DB running on port 5433)
+cd backend && npx prisma migrate deploy && npm run test:integration
+
+# Backend coverage
+cd backend && npm run test:coverage
+
+# Frontend tests
+cd frontend && npm test
+```
+
+### TDD Commit Pattern
+Every backend and frontend feature follows strict **Red -> Green -> Refactor**:
+1. `test:` — Write failing tests first and verify they fail for the expected reason.
+2. `feat:` / `fix:` — Write the minimum implementation to make tests pass.
+3. `refactor:` / `style:` — Clean up while keeping all tests green.
+
+### Test Report
+**Backend (`tests/unit` + `tests/integration/health.test.ts`):**
+```text
+Test Suites: 8 passed, 8 total
+Tests:       61 passed, 61 total
+src/services/ coverage: 96.19% Stmts | 92.00% Branch | 100% Funcs | 96.19% Lines
+```
+*(Full coverage table saved in [docs/coverage-backend.txt](docs/coverage-backend.txt). Integration suites in `backend/tests/integration/` run against PostgreSQL in CI and locally with Docker.)*
+
+**Frontend (`vitest run`):**
+```text
+Test Files: 5 passed (5)
+Tests:      17 passed (17)
+```
+
+---
+
+## 7. Screenshots
+
+Place captured UI screenshots in `docs/screenshots/` for:
+- `login.png` — Login page
+- `register.png` — Registration page
+- `dashboard.png` — Upcoming events dashboard
+- `search-filters.png` — URL-synced search & filters
+- `booking-modal.png` — Ticket stepper & live total modal
+- `my-bookings.png` — My Bookings list & cancel dialog
+- `admin-events.png` — Admin event table, create/edit & add-seats modals
+
+---
+
+## 8. My AI Usage
+
+<<I WILL WRITE THE FINAL VERSION MYSELF>>
+
+Session notes (factual summary of what occurred in this session):
+- **Tools used:** Gemini (Antigravity) as a pair-programming assistant.
+- **How AI was used:**
+  - Scaffolded the monorepo structure (`backend/`, `frontend/`, `docker-compose.yml`, `.github/workflows/ci.yml`) and Prisma schema/migrations.
+  - Practiced Red-Green-Refactor TDD across backend services, middleware, routes, and frontend components/pages.
+  - Drafted atomic PostgreSQL transaction logic for booking seat decrements (`$executeRaw` conditional update) and cancellation seat restoration.
+- **Issues caught and corrected during development:**
+  - Jest failed on `jest.config.ts` without `ts-node`; switched to `jest.config.cjs`.
+  - ESLint `recommendedTypeChecked` flagged `any` in `validate.ts` and `jwt.ts`; refactored `validate.ts` to use `ZodType<unknown>` and typed JWT payload extraction.
+  - Supertest port binding (`127.0.0.1`) and `git` index locking required running outside the restricted sandbox on Windows.
+  - Vite TypeScript build flagged missing `ImportMeta.env` types; added `frontend/src/vite-env.d.ts`.
+
+---
+
+## 9. Live Link
+
+*(Not deployed yet — optional Step 19.)*
