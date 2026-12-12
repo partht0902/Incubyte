@@ -105,6 +105,20 @@ export class PrismaEventRepository implements IEventRepository {
     });
   }
 
+  async addSeats(id: string, seats: number): Promise<EventRecord | null> {
+    const result = await this.prisma.event.updateMany({
+      where: { id },
+      data: {
+        totalSeats: { increment: seats },
+        seatsAvailable: { increment: seats },
+      },
+    });
+    if (result.count === 0) {
+      return null;
+    }
+    return this.prisma.event.findUnique({ where: { id } });
+  }
+
   async hasConfirmedBookings(eventId: string): Promise<boolean> {
     const count = await this.prisma.booking.count({
       where: { eventId, status: 'CONFIRMED' },

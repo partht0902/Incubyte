@@ -173,4 +173,17 @@ export class EventService {
 
     await this.eventRepo.delete(id);
   }
+
+  async addSeats(id: string, seats: number): Promise<EventRecord> {
+    if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1) {
+      throw new BadRequestError('INVALID_SEAT_COUNT', 'Seats to add must be a positive integer');
+    }
+
+    const updated = await this.eventRepo.addSeats(id, seats);
+    if (!updated) {
+      throw new NotFoundError('EVENT_NOT_FOUND', 'Event not found');
+    }
+
+    return updated;
+  }
 }

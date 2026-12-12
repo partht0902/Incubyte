@@ -47,7 +47,12 @@ export const searchEventsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(12),
 });
 
+export const addSeatsSchema = z.object({
+  seats: z.number().int('Seat count must be an integer').min(1, 'Must add at least 1 seat'),
+});
+
 export type CreateEventBody = z.infer<typeof createEventSchema>;
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
+export type AddSeatsBody = z.infer<typeof addSeatsSchema>;

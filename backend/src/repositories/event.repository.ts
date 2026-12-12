@@ -63,6 +63,7 @@ export interface IEventRepository {
   listUpcoming(params: { now: Date; page: number; limit: number }): Promise<PaginatedEvents>;
   search(params: SearchEventsRepoParams): Promise<PaginatedEvents>;
   update(id: string, input: UpdateEventRepoInput): Promise<EventRecord>;
+  addSeats(id: string, seats: number): Promise<EventRecord | null>;
   hasConfirmedBookings(eventId: string): Promise<boolean>;
   delete(id: string): Promise<void>;
 }

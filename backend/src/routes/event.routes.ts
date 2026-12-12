@@ -6,6 +6,7 @@ import { requireRole } from '../middleware/requireRole';
 import { validate } from '../middleware/validate';
 import { bookTicketsSchema } from '../schemas/booking.schema';
 import {
+  addSeatsSchema,
   createEventSchema,
   eventIdParamSchema,
   listEventsQuerySchema,
@@ -39,6 +40,13 @@ export function createEventRouter(
     adminOnly,
     validate({ params: eventIdParamSchema }),
     controller.delete,
+  );
+  router.post(
+    '/:id/add-seats',
+    auth,
+    adminOnly,
+    validate({ params: eventIdParamSchema, body: addSeatsSchema }),
+    controller.addSeats,
   );
 
   if (bookingController) {
