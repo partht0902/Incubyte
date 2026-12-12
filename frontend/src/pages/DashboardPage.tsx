@@ -8,6 +8,7 @@ import {
   type EventCategory,
   type EventItem,
 } from '../api/events';
+import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
 import { useDebounce } from '../hooks/useDebounce';
 
@@ -17,6 +18,7 @@ interface DashboardPageProps {
 
 export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   const [qInput, setQInput] = useState(() => searchParams.get('q') ?? '');
   const debouncedQ = useDebounce(qInput, 300);
@@ -236,10 +238,17 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
               <EventCard
                 key={event.id}
                 event={event}
-                onBook={(evt) => onSelectEvent?.(evt)}
+                onBook={(evt) => {
+                  onSelectEvent?.(evt);
+                  setSelectedEvent(evt);
+                }}
               />
             ))}
           </div>
+
+          {selectedEvent && (
+            <BookingModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+          )}
 
           {data.totalPages > 1 && (
             <div className="flex items-center justify-center gap-3 pt-2">
