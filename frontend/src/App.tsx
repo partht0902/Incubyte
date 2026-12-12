@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { AdminRoute, ProtectedRoute } from './components/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,17 +22,32 @@ export function App() {
         <BrowserRouter>
           <Layout>
             <Routes>
-              <Route path="/" element={<div className="text-sm text-ink-muted">Dashboard</div>} />
-              <Route path="/login" element={<div className="text-sm text-ink-muted">Login</div>} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
               <Route
-                path="/register"
-                element={<div className="text-sm text-ink-muted">Register</div>}
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <div className="text-sm text-ink-muted">Dashboard</div>
+                  </ProtectedRoute>
+                }
               />
               <Route
                 path="/bookings"
-                element={<div className="text-sm text-ink-muted">My Bookings</div>}
+                element={
+                  <ProtectedRoute>
+                    <div className="text-sm text-ink-muted">My Bookings</div>
+                  </ProtectedRoute>
+                }
               />
-              <Route path="/admin" element={<div className="text-sm text-ink-muted">Admin</div>} />
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <div className="text-sm text-ink-muted">Admin</div>
+                  </AdminRoute>
+                }
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>
