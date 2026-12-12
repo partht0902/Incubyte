@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { bookEvent } from '../api/bookings';
 import { ApiClientError } from '../api/client';
 import type { EventItem } from '../api/events';
@@ -17,6 +17,14 @@ export function BookingModal({ event, onClose }: BookingModalProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const mutation = useMutation({
     mutationFn: () => bookEvent(event.id, tickets),
