@@ -7,15 +7,15 @@ class FakeUserRepository implements IUserRepository {
   private users: UserRecord[] = [];
   private seq = 1;
 
-  async findByEmail(email: string): Promise<UserRecord | null> {
-    return this.users.find((u) => u.email === email) ?? null;
+  findByEmail(email: string): Promise<UserRecord | null> {
+    return Promise.resolve(this.users.find((u) => u.email === email) ?? null);
   }
 
-  async findById(id: string): Promise<UserRecord | null> {
-    return this.users.find((u) => u.id === id) ?? null;
+  findById(id: string): Promise<UserRecord | null> {
+    return Promise.resolve(this.users.find((u) => u.id === id) ?? null);
   }
 
-  async create(input: CreateUserInput): Promise<UserRecord> {
+  create(input: CreateUserInput): Promise<UserRecord> {
     const user: UserRecord = {
       id: `user-${this.seq++}`,
       name: input.name,
@@ -25,7 +25,7 @@ class FakeUserRepository implements IUserRepository {
       createdAt: new Date('2026-12-12T00:00:00.000Z'),
     };
     this.users.push(user);
-    return user;
+    return Promise.resolve(user);
   }
 
   getAll(): UserRecord[] {
@@ -55,13 +55,11 @@ describe('AuthService', () => {
         password: 'password123',
       });
 
-      expect(result.user).toEqual({
-        id: expect.any(String),
-        name: 'Alice',
-        email: 'alice@example.com',
-        role: 'USER',
-        createdAt: expect.any(Date),
-      });
+      expect(result.user.id).toEqual('user-1');
+      expect(result.user.name).toBe('Alice');
+      expect(result.user.email).toBe('alice@example.com');
+      expect(result.user.role).toBe('USER');
+      expect(result.user.createdAt).toBeInstanceOf(Date);
       expect(result.user).not.toHaveProperty('passwordHash');
 
       const stored = userRepo.getAll()[0];
@@ -102,14 +100,12 @@ describe('AuthService', () => {
         password: 'secretPassword1',
       });
 
-      expect(result.token).toEqual(expect.any(String));
-      expect(result.user).toEqual({
-        id: expect.any(String),
-        name: 'Bob',
-        email: 'bob@example.com',
-        role: 'USER',
-        createdAt: expect.any(Date),
-      });
+      expect(typeof result.token).toBe('string');
+      expect(result.user.id).toBe('user-1');
+      expect(result.user.name).toBe('Bob');
+      expect(result.user.email).toBe('bob@example.com');
+      expect(result.user.role).toBe('USER');
+      expect(result.user.createdAt).toBeInstanceOf(Date);
       expect(result.user).not.toHaveProperty('passwordHash');
 
       const payload = verifyJwt(result.token, jwtConfig.secret);
