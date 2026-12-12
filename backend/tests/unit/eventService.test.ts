@@ -88,6 +88,40 @@ class FakeEventRepository implements IEventRepository {
     this.events = this.events.filter((e) => e.id !== id);
     return Promise.resolve();
   }
+
+  search(params: {
+    now: Date;
+    q?: string;
+    venue?: string;
+    category?: EventCategory;
+    from?: Date;
+    to?: Date;
+    minPrice?: number;
+    maxPrice?: number;
+    page: number;
+    limit: number;
+  }): Promise<PaginatedEvents> {
+    const filtered = this.events
+      .filter((e) => e.startsAt.getTime() > params.now.getTime())
+      .filter((e) => !params.q || e.name.toLowerCase().includes(params.q.toLowerCase()))
+      .filter((e) => !params.venue || e.venue.toLowerCase().includes(params.venue.toLowerCase()))
+      .filter((e) => !params.category || e.category === params.category)
+      .filter((e) => !params.from || e.startsAt.getTime() >= params.from.getTime())
+      .filter((e) => !params.to || e.startsAt.getTime() <= params.to.getTime())
+      .filter((e) => params.minPrice === undefined || e.ticketPrice >= params.minPrice)
+      .filter((e) => params.maxPrice === undefined || e.ticketPrice <= params.maxPrice)
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+
+    const start = (params.page - 1) * params.limit;
+    const items = filtered.slice(start, start + params.limit);
+    return Promise.resolve({
+      items,
+      total: filtered.length,
+      page: params.page,
+      limit: params.limit,
+      totalPages: Math.max(1, Math.ceil(filtered.length / params.limit)),
+    });
+  }
 }
 
 describe('EventService', () => {
@@ -260,6 +294,95 @@ describe('EventService', () => {
 
     it('throws 404 NotFoundError when deleting missing event', async () => {
       await expect(service.delete('missing-id')).rejects.toBeInstanceOf(NotFoundError);
+    });
+  });
+
+  describe('search', () => {
+    beforeEach(() => {
+      repo.events.push(
+        {
+          id: 'past-rock',
+          code: 'PAST-ROCK',
+          name: 'Rock Classic',
+          venue: 'Mumbai Arena',
+          category: 'CONCERT',
+          startsAt: new Date('2026-12-10T18:00:00.000Z'),
+          ticketPrice: 1000,
+          totalSeats: 100,
+          seatsAvailable: 100,
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+        },
+        {
+          id: 'rock-1',
+          code: 'ROCK-1',
+          name: 'Indie Rock Night',
+          venue: 'Mumbai Arena',
+          category: 'CONCERT',
+          startsAt: new Date('2026-12-15T18:00:00.000Z'),
+          ticketPrice: 2000,
+          totalSeats: 100,
+          seatsAvailable: 100,
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+        },
+        {
+          id: 'conf-1',
+          code: 'CONF-1',
+          name: 'JS Conference',
+          venue: 'Bengaluru Center',
+          category: 'CONFERENCE',
+          startsAt: new Date('2026-12-20T09:00:00.000Z'),
+          ticketPrice: 5000,
+          totalSeats: 50,
+          seatsAvailable: 50,
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+        },
+      );
+    });
+
+    it('filters by q, venue, category, inclusive date range, and price range on upcoming events only', async () => {
+      const byName = await service.search({ q: 'rock', page: 1, limit: 10 });
+      expect(byName.items.map((e) => e.id)).toEqual(['rock-1']);
+
+      const byVenueAndCat = await service.search({
+        venue: 'bengaluru',
+        category: 'CONFERENCE',
+        page: 1,
+        limit: 10,
+      });
+      expect(byVenueAndCat.items.map((e) => e.id)).toEqual(['conf-1']);
+
+      const byDateInclusive = await service.search({
+        from: new Date('2026-12-15T18:00:00.000Z'),
+        to: new Date('2026-12-15T18:00:00.000Z'),
+        page: 1,
+        limit: 10,
+      });
+      expect(byDateInclusive.items.map((e) => e.id)).toEqual(['rock-1']);
+
+      const byPrice = await service.search({ minPrice: 3000, maxPrice: 5000, page: 1, limit: 10 });
+      expect(byPrice.items.map((e) => e.id)).toEqual(['conf-1']);
+
+      const empty = await service.search({ q: 'nonexistent', page: 1, limit: 10 });
+      expect(empty.items).toEqual([]);
+      expect(empty.total).toBe(0);
+    });
+
+    it('rejects invalid price or date ranges with 400 BadRequestError', async () => {
+      await expect(
+        service.search({ minPrice: 5000, maxPrice: 1000, page: 1, limit: 10 }),
+      ).rejects.toBeInstanceOf(BadRequestError);
+
+      await expect(
+        service.search({
+          from: new Date('2026-12-25T00:00:00.000Z'),
+          to: new Date('2026-12-20T00:00:00.000Z'),
+          page: 1,
+          limit: 10,
+        }),
+      ).rejects.toBeInstanceOf(BadRequestError);
     });
   });
 });
