@@ -122,6 +122,17 @@ class FakeEventRepository implements IEventRepository {
       totalPages: Math.max(1, Math.ceil(filtered.length / params.limit)),
     });
   }
+
+  addSeats(id: string, seats: number): Promise<EventRecord | null> {
+    const evt = this.events.find((e) => e.id === id);
+    if (!evt) {
+      return Promise.resolve(null);
+    }
+    evt.totalSeats += seats;
+    evt.seatsAvailable += seats;
+    evt.updatedAt = new Date('2026-12-12T02:00:00.000Z');
+    return Promise.resolve(evt);
+  }
 }
 
 describe('EventService', () => {
@@ -383,6 +394,32 @@ describe('EventService', () => {
           limit: 10,
         }),
       ).rejects.toBeInstanceOf(BadRequestError);
+    });
+  });
+
+  describe('addSeats', () => {
+    it.each([0, -5, 1.5, '3', null, undefined, Number.NaN])(
+      'rejects invalid seat count (%p) with 400 INVALID_SEAT_COUNT',
+      async (badSeats) => {
+        const evt = await service.create(baseInput);
+        await expect(service.addSeats(evt.id, badSeats as number)).rejects.toMatchObject({
+          statusCode: 400,
+          code: 'INVALID_SEAT_COUNT',
+        });
+      },
+    );
+
+    it('throws 404 EVENT_NOT_FOUND when event does not exist', async () => {
+      await expect(service.addSeats('missing-id', 10)).rejects.toBeInstanceOf(NotFoundError);
+    });
+
+    it('increases both totalSeats and seatsAvailable by seats', async () => {
+      const evt = await service.create({ ...baseInput, totalSeats: 50 });
+      evt.seatsAvailable = 20;
+
+      const updated = await service.addSeats(evt.id, 15);
+      expect(updated.totalSeats).toBe(65);
+      expect(updated.seatsAvailable).toBe(35);
     });
   });
 });

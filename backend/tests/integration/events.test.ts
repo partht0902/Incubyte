@@ -233,4 +233,49 @@ describe('Events CRUD endpoints (integration)', () => {
       expect(delRes.status).toBe(204);
     });
   });
+
+  describe('POST /api/events/:id/add-seats', () => {
+    it('allows ADMIN to add seats, rejects USER with 403, and returns 404 for missing event', async () => {
+      const evt = await testPrisma.event.create({
+        data: {
+          code: 'SEATS-1',
+          name: 'Concert',
+          venue: 'Arena',
+          category: 'CONCERT',
+          startsAt: new Date(futureDate),
+          ticketPrice: 1000,
+          totalSeats: 50,
+          seatsAvailable: 20,
+        },
+      });
+
+      const asUser = await request(app)
+        .post(`/api/events/${evt.id}/add-seats`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ seats: 10 });
+      expect(asUser.status).toBe(403);
+
+      const badCount = await request(app)
+        .post(`/api/events/${evt.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 0 });
+      expect(badCount.status).toBe(400);
+
+      const asAdmin = await request(app)
+        .post(`/api/events/${evt.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 25 });
+      expect(asAdmin.status).toBe(200);
+      expect((asAdmin.body as { event: { totalSeats: number; seatsAvailable: number } }).event).toMatchObject({
+        totalSeats: 75,
+        seatsAvailable: 45,
+      });
+
+      const missing = await request(app)
+        .post('/api/events/550e8400-e29b-41d4-a716-446655440000/add-seats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 5 });
+      expect(missing.status).toBe(404);
+    });
+  });
 });
