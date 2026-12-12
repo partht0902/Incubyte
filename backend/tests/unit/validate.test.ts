@@ -40,7 +40,7 @@ describe('validate middleware', () => {
       query: {},
       params: {},
     } as unknown as Request;
-    const next = jest.fn();
+    const next = jest.fn<void, [unknown?]>();
 
     middleware(req, res, next as NextFunction);
 
@@ -67,7 +67,7 @@ describe('validate middleware', () => {
       query: {},
       params: { id: 'bad-id' },
     } as unknown as Request;
-    const next = jest.fn();
+    const next = jest.fn<void, [unknown?]>();
 
     middleware(req, res, next as NextFunction);
 
