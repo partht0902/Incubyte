@@ -4,24 +4,33 @@ const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+      },
       colors: {
         brand: {
-          50: '#fef3c7',
-          100: '#fde68a',
+          50: '#fff1f2',
+          100: '#ffe4e6',
+          400: '#fb7185',
+          500: '#f43f5e',
+          600: '#e11d48',
+          700: '#be123c',
+        },
+        accent: {
           400: '#fbbf24',
           500: '#f59e0b',
           600: '#d97706',
-          700: '#b45309',
         },
         surface: {
-          DEFAULT: '#121620',
-          elevated: '#181e2c',
-          muted: '#090b10',
-          border: '#232a3b',
+          DEFAULT: '#ffffff',
+          elevated: '#f3f1ec',
+          muted: '#f7f5f0',
+          border: '#e5e0d5',
         },
         ink: {
-          DEFAULT: '#f8fafc',
-          muted: '#94a3b8',
+          DEFAULT: '#11131a',
+          muted: '#525866',
         },
       },
     },

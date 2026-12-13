@@ -92,21 +92,21 @@ export function DiscoverPage() {
 
       <section
         aria-label="Discover filters"
-        className="grid grid-cols-1 gap-3 rounded-2xl border border-surface-border bg-surface p-4 shadow-lg sm:grid-cols-2 lg:grid-cols-5"
+        className="grid grid-cols-1 gap-3 rounded-2xl border border-surface-border bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5"
       >
         <div className="sm:col-span-2">
           <label htmlFor="discover-q" className="block text-xs font-medium text-ink-muted">
             Search by name
           </label>
           <div className="relative mt-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-brand-400" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-brand-500" />
             <input
               id="discover-q"
               type="search"
               placeholder="Event name..."
               value={qInput}
               onChange={(e) => setQInput(e.target.value)}
-              className="w-full rounded-lg border border-surface-border bg-surface-elevated py-2 pl-9 pr-3 text-sm text-ink placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
+              className="w-full rounded-lg border border-surface-border bg-surface-muted py-2 pl-9 pr-3 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export function DiscoverPage() {
             id="discover-category"
             value={category}
             onChange={(e) => updateFilter('category', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
           >
             <option value="">All categories</option>
             <option value="CONCERT">Concert</option>
@@ -139,7 +139,7 @@ export function DiscoverPage() {
             placeholder="Mumbai, Bengaluru..."
             value={venue}
             onChange={(e) => updateFilter('venue', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
           />
         </div>
 
@@ -154,7 +154,7 @@ export function DiscoverPage() {
               min={0}
               value={minPrice}
               onChange={(e) => updateFilter('minPrice', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-2.5 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-muted px-2.5 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div>
@@ -167,7 +167,7 @@ export function DiscoverPage() {
               min={0}
               value={maxPrice}
               onChange={(e) => updateFilter('maxPrice', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-2.5 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-muted px-2.5 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
             />
           </div>
         </div>

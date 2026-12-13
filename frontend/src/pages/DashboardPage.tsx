@@ -16,6 +16,7 @@ import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
 import { EventDetailModal } from '../components/EventDetailModal';
 import { useDebounce } from '../hooks/useDebounce';
+import { getEventImage, HERO_BANNER_IMAGE } from '../lib/eventImages';
 import { formatCurrency, formatEventDate } from '../lib/formatters';
 
 interface DashboardPageProps {
@@ -65,7 +66,6 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
   const events = useMemo(() => data?.items ?? [], [data]);
   const hugeUpcomingEvents = useMemo(() => events.slice(0, 4), [events]);
 
-  // Recommend existing events based on what the user is searching, or their booking categories
   const recommendedEvents = useMemo(() => {
     const available = events.filter(
       (e) => e.seatsAvailable > 0 && new Date(e.startsAt).getTime() > Date.now(),
@@ -110,7 +110,6 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
     setLocationNote('Detecting your location...');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        // Map rough India coordinates to nearest supported city, defaulting to Mumbai
         const { latitude } = pos.coords;
         const detected = latitude > 25 ? 'Delhi' : latitude < 15 ? 'Bengaluru' : 'Mumbai';
         setUserCity(detected);
@@ -130,34 +129,42 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
 
   return (
     <div className="space-y-14">
-      {/* Full-bleed Hero + Live Search */}
-      <section className="relative overflow-visible rounded-3xl border border-surface-border bg-gradient-to-br from-[#1b1f2d] via-surface to-[#0c0e14] p-7 shadow-2xl sm:p-10">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-400">
+      {/* Full-Bleed Photo Hero + Live Search */}
+      <section className="relative overflow-visible rounded-3xl bg-[#11131a] p-7 shadow-2xl sm:p-11">
+        <div className="absolute inset-0 overflow-hidden rounded-3xl">
+          <img
+            src={HERO_BANNER_IMAGE}
+            alt="Live stadium concert and crowd atmosphere"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/65 to-black/35" />
+        </div>
+
+        <div className="relative max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-accent-400 backdrop-blur-md">
             <Compass className="h-3.5 w-3.5" />
-            Upcoming Live Experiences
+            Live Shows &amp; Experiences
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
-            Big Nights. <span className="text-brand-400">Live Venues.</span>
+          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+            Big Nights. <span className="text-accent-400">Unforgettable Venues.</span>
           </h1>
-          <p className="mt-3 text-base text-ink-muted">
-            Scroll through huge upcoming shows, see what&apos;s near you, or search for an event to
-            get instant recommendations.
+          <p className="mt-3 text-base text-slate-200">
+            Explore concerts, live sports, theatre, and conferences happening around you.
           </p>
         </div>
 
-        {/* Live Search Type Bar */}
+        {/* Live Search Type Bar with Photo Suggestions */}
         <div ref={searchBoxRef} className="relative mt-7 max-w-2xl">
           <label htmlFor="search-q" className="sr-only">
             Search upcoming events
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-brand-400" />
+            <Search className="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-brand-500" />
             <input
               id="search-q"
               type="search"
               autoComplete="off"
-              placeholder="Type to search Coldplay, T20, React, Mumbai..."
+              placeholder="Search Coldplay, Cricket, React, Mumbai..."
               value={qInput}
               onFocus={() => setShowSuggestions(true)}
               onChange={(e) => {
@@ -167,7 +174,7 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setShowSuggestions(false);
               }}
-              className="w-full rounded-2xl border border-surface-border bg-surface-muted/90 py-3.5 pl-12 pr-4 text-sm text-ink placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+              className="w-full rounded-2xl border border-white/20 bg-white/95 py-3.5 pl-12 pr-4 text-sm font-medium text-ink shadow-xl placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/25"
             />
           </div>
 
@@ -175,7 +182,7 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
             <ul
               role="listbox"
               aria-label="Search suggestions"
-              className="absolute z-30 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-surface-border bg-surface-elevated py-1 shadow-2xl"
+              className="absolute z-30 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-surface-border bg-surface py-1.5 shadow-2xl"
             >
               {autocompleteData.items.length === 0 ? (
                 <li className="px-4 py-3 text-sm text-ink-muted">No matching upcoming shows</li>
@@ -188,19 +195,26 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
                         setShowSuggestions(false);
                         setDetailEvent(item);
                       }}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-brand-500/10"
+                      className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-surface-muted"
                     >
-                      <div>
-                        <p className="text-sm font-bold text-ink">{item.name}</p>
-                        <p className="text-xs text-ink-muted">
-                          {item.venue} • {formatEventDate(item.startsAt)}
-                        </p>
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={getEventImage(item.category)}
+                          alt=""
+                          className="h-11 w-14 shrink-0 rounded-lg object-cover"
+                        />
+                        <div>
+                          <p className="text-sm font-bold text-ink">{item.name}</p>
+                          <p className="text-xs text-ink-muted">
+                            {item.venue} • {formatEventDate(item.startsAt)}
+                          </p>
+                        </div>
                       </div>
                       <div className="text-right">
-                        <span className="inline-block rounded-full bg-brand-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand-400">
+                        <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-600">
                           {item.category}
                         </span>
-                        <p className="mt-1 text-xs font-bold text-ink">
+                        <p className="mt-1 text-xs font-extrabold text-ink">
                           {formatCurrency(item.ticketPrice)}
                         </p>
                       </div>
@@ -218,7 +232,7 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-72 animate-pulse rounded-2xl border border-surface-border bg-surface"
+              className="h-80 animate-pulse rounded-3xl border border-surface-border bg-surface-elevated"
             />
           ))}
         </div>
@@ -227,7 +241,7 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
       {isError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/40 bg-red-500/10 p-6 text-sm text-red-300"
+          className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"
         >
           Failed to load events: {(error as Error).message}
         </div>
@@ -238,17 +252,17 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
         <section aria-label="Upcoming events showcase" className="space-y-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-400">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-600">
                 <Flame className="h-4 w-4" />
                 On Sale Now
               </span>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+              <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">
                 Upcoming Shows
               </h2>
             </div>
             <Link
               to="/discover"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-400 hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:underline"
             >
               Discover more shows
               <ArrowRight className="h-4 w-4" />
@@ -269,23 +283,23 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
         </section>
       )}
 
-      {/* What's Near Me (Location-based) */}
+      {/* Shows Near Me (Location-based) */}
       {!isLoading && !isError && events.length > 0 && (
         <section aria-label="Shows near me" className="space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <MapPin className="h-5 w-5 text-brand-400" />
+                <MapPin className="h-5 w-5 text-brand-600" />
                 <h2 className="text-2xl font-extrabold text-ink">Shows Near Me</h2>
               </div>
-              <p className="mt-1 text-xs text-ink-muted">{locationNote}</p>
+              <p className="mt-0.5 text-xs font-medium text-ink-muted">{locationNote}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleDetectLocation}
-                className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/40 bg-brand-500/10 px-3 py-1.5 text-xs font-semibold text-brand-400 hover:bg-brand-500/20"
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100"
               >
                 <LocateFixed className="h-3.5 w-3.5" />
                 Use my location
@@ -298,9 +312,9 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
                     setUserCity(city);
                     setLocationNote(`Showing events near ${city}`);
                   }}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                     userCity === city
-                      ? 'border-brand-500 bg-brand-500 text-slate-950'
+                      ? 'border-ink bg-ink text-white shadow-sm'
                       : 'border-surface-border bg-surface text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -310,7 +324,7 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {nearMeEvents.map((event) => (
               <EventCard
                 key={`near-${event.id}`}
@@ -323,17 +337,17 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
         </section>
       )}
 
-      {/* What You May Like (Search-aware recommendations) */}
+      {/* What You May Like */}
       {!isLoading && !isError && recommendedEvents.length > 0 && (
         <section aria-label="What you may like" className="space-y-5">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-brand-400" />
+            <Sparkles className="h-5 w-5 text-accent-500" />
             <h2 className="text-2xl font-extrabold text-ink">
               {trimmedSearch ? `Recommended for "${trimmedSearch}"` : 'What You May Like'}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {recommendedEvents.map((event) => (
               <EventCard
                 key={`rec-${event.id}`}
@@ -347,17 +361,17 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
       )}
 
       {/* Discover More Callout */}
-      <section className="rounded-3xl border border-brand-500/30 bg-gradient-to-r from-brand-500/15 via-surface to-surface-elevated p-8 text-center shadow-xl sm:p-10">
-        <h2 className="text-2xl font-extrabold text-ink sm:text-3xl">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#11131a] via-[#1f1b2e] to-[#2e1624] p-8 text-center text-white shadow-xl sm:p-11">
+        <h2 className="text-2xl font-extrabold sm:text-3xl">
           Ready to explore the full lineup?
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-ink-muted">
-          Filter all upcoming concerts, sports, conferences, and theatre by category, venue, or
-          ticket price on our Discover page.
+        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-300">
+          Filter every concert, sports match, conference, and theatre production by city, category,
+          or price.
         </p>
         <Link
           to="/discover"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-slate-950 shadow-lg transition hover:bg-brand-400"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 via-orange-500 to-accent-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-white shadow-lg transition hover:brightness-110"
         >
           Discover More
           <ArrowRight className="h-4 w-4" />

@@ -57,7 +57,7 @@ export function AdminPage() {
         <button
           type="button"
           onClick={() => setModalEvent('new')}
-          className="inline-flex items-center gap-2 self-start rounded-lg bg-brand-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="inline-flex items-center gap-2 self-start rounded-xl bg-gradient-to-r from-brand-600 to-orange-500 px-4 py-2 text-sm font-bold text-white shadow-md hover:brightness-110"
         >
           <Plus className="h-4 w-4" />
           Create event
@@ -96,16 +96,16 @@ export function AdminPage() {
                 </tr>
               ) : (
                 data.items.map((evt) => (
-                  <tr key={evt.id} className="hover:bg-surface-elevated/60">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-brand-400">
+                  <tr key={evt.id} className="hover:bg-surface-muted/60">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-brand-600">
                       {evt.code}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-ink">{evt.name}</div>
+                      <div className="font-semibold text-ink">{evt.name}</div>
                       <div className="text-xs text-ink-muted">{evt.venue}</div>
                     </td>
                     <td className="px-4 py-3 text-ink-muted">{formatEventDate(evt.startsAt)}</td>
-                    <td className="px-4 py-3 font-medium text-ink">
+                    <td className="px-4 py-3 font-semibold text-ink">
                       {formatCurrency(evt.ticketPrice)}
                     </td>
                     <td className="px-4 py-3 text-ink-muted">
@@ -119,7 +119,7 @@ export function AdminPage() {
                             setSeatsToAdd(10);
                             setAddSeatsTarget(evt);
                           }}
-                          className="inline-flex items-center gap-1 rounded-md border border-surface-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink hover:bg-slate-800"
+                          className="inline-flex items-center gap-1 rounded-lg border border-surface-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-elevated"
                         >
                           <PlusCircle className="h-3.5 w-3.5" />
                           Add seats
@@ -128,7 +128,7 @@ export function AdminPage() {
                           type="button"
                           onClick={() => setModalEvent(evt)}
                           aria-label={`Edit ${evt.name}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-surface-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink hover:bg-slate-800"
+                          className="inline-flex items-center gap-1 rounded-lg border border-surface-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-elevated"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -137,7 +137,7 @@ export function AdminPage() {
                           type="button"
                           onClick={() => setDeleteTarget(evt)}
                           aria-label={`Delete ${evt.name}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-red-500/40 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-300 hover:bg-red-500/20"
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
@@ -172,17 +172,17 @@ export function AdminPage() {
 
       {addSeatsTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-seats-title"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-surface-border bg-surface p-6 shadow-2xl">
-            <h2 id="add-seats-title" className="text-lg font-bold text-ink">
+          <div className="w-full max-w-sm rounded-3xl border border-surface-border bg-surface p-6 shadow-2xl">
+            <h2 id="add-seats-title" className="text-lg font-extrabold text-ink">
               Add seats to {addSeatsTarget.name}
             </h2>
             <div className="mt-4">
-              <label htmlFor="seats-to-add" className="block text-sm font-medium text-ink">
+              <label htmlFor="seats-to-add" className="block text-sm font-semibold text-ink">
                 Number of seats to add
               </label>
               <input
@@ -191,14 +191,14 @@ export function AdminPage() {
                 min={1}
                 value={seatsToAdd}
                 onChange={(e) => setSeatsToAdd(Math.max(1, Number(e.target.value) || 1))}
-                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setAddSeatsTarget(null)}
-                className="rounded-lg border border-surface-border bg-surface-elevated px-4 py-2 text-sm font-medium text-ink hover:bg-slate-800"
+                className="rounded-xl border border-surface-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-elevated"
               >
                 Cancel
               </button>
@@ -208,7 +208,7 @@ export function AdminPage() {
                 onClick={() =>
                   addSeatsMutation.mutate({ id: addSeatsTarget.id, seats: seatsToAdd })
                 }
-                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-brand-400 disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-brand-600 to-orange-500 px-4 py-2 text-sm font-bold text-white shadow-md hover:brightness-110 disabled:opacity-50"
               >
                 {addSeatsMutation.isPending ? 'Adding...' : 'Add seats'}
               </button>

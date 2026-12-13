@@ -4,5 +4,11 @@
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }

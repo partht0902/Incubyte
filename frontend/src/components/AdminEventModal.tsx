@@ -92,14 +92,14 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-event-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-surface-border bg-surface p-6 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-surface-border bg-surface p-6 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="admin-event-modal-title" className="text-lg font-bold text-ink">
+          <h2 id="admin-event-modal-title" className="text-lg font-extrabold text-ink">
             {isEditing ? 'Edit Event' : 'Create Event'}
           </h2>
           <button
@@ -115,7 +115,7 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
         {serverError && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300"
+            className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
           >
             {serverError}
           </div>
@@ -131,26 +131,26 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="evt-code" className="block text-sm font-medium text-ink">
+              <label htmlFor="evt-code" className="block text-sm font-semibold text-ink">
                 Event code
               </label>
               <input
                 id="evt-code"
                 type="text"
                 {...register('code')}
-                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm uppercase text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm uppercase text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
-              {errors.code && <p className="mt-1 text-xs text-red-400">{errors.code.message}</p>}
+              {errors.code && <p className="mt-1 text-xs text-red-600">{errors.code.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="evt-category" className="block text-sm font-medium text-ink">
+              <label htmlFor="evt-category" className="block text-sm font-semibold text-ink">
                 Category
               </label>
               <select
                 id="evt-category"
                 {...register('category')}
-                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               >
                 <option value="CONCERT">Concert</option>
                 <option value="CONFERENCE">Conference</option>
@@ -161,49 +161,49 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
           </div>
 
           <div>
-            <label htmlFor="evt-name" className="block text-sm font-medium text-ink">
+            <label htmlFor="evt-name" className="block text-sm font-semibold text-ink">
               Event name
             </label>
             <input
               id="evt-name"
               type="text"
               {...register('name')}
-              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
-            {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
+            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
           </div>
 
           <div>
-            <label htmlFor="evt-venue" className="block text-sm font-medium text-ink">
+            <label htmlFor="evt-venue" className="block text-sm font-semibold text-ink">
               Venue
             </label>
             <input
               id="evt-venue"
               type="text"
               {...register('venue')}
-              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
-            {errors.venue && <p className="mt-1 text-xs text-red-400">{errors.venue.message}</p>}
+            {errors.venue && <p className="mt-1 text-xs text-red-600">{errors.venue.message}</p>}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="sm:col-span-1">
-              <label htmlFor="evt-startsAt" className="block text-sm font-medium text-ink">
+              <label htmlFor="evt-startsAt" className="block text-sm font-semibold text-ink">
                 Date &amp; time
               </label>
               <input
                 id="evt-startsAt"
                 type="datetime-local"
                 {...register('startsAt')}
-                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
               {errors.startsAt && (
-                <p className="mt-1 text-xs text-red-400">{errors.startsAt.message}</p>
+                <p className="mt-1 text-xs text-red-600">{errors.startsAt.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="evt-price" className="block text-sm font-medium text-ink">
+              <label htmlFor="evt-price" className="block text-sm font-semibold text-ink">
                 Ticket price (INR)
               </label>
               <input
@@ -212,15 +212,15 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
                 step="0.01"
                 min={0}
                 {...register('ticketPriceInr')}
-                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
               {errors.ticketPriceInr && (
-                <p className="mt-1 text-xs text-red-400">{errors.ticketPriceInr.message}</p>
+                <p className="mt-1 text-xs text-red-600">{errors.ticketPriceInr.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="evt-seats" className="block text-sm font-medium text-ink">
+              <label htmlFor="evt-seats" className="block text-sm font-semibold text-ink">
                 Total seats
               </label>
               <input
@@ -228,10 +228,10 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
                 type="number"
                 min={1}
                 {...register('totalSeats')}
-                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-xl border border-surface-border bg-surface-muted px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
               {errors.totalSeats && (
-                <p className="mt-1 text-xs text-red-400">{errors.totalSeats.message}</p>
+                <p className="mt-1 text-xs text-red-600">{errors.totalSeats.message}</p>
               )}
             </div>
           </div>
@@ -240,14 +240,14 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-surface-border bg-surface-elevated px-4 py-2 text-sm font-medium text-ink hover:bg-slate-800"
+              className="rounded-xl border border-surface-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-elevated"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-brand-600 to-orange-500 px-4 py-2 text-sm font-bold text-white shadow-md hover:brightness-110 disabled:opacity-50"
             >
               {mutation.isPending ? 'Saving...' : 'Save event'}
             </button>

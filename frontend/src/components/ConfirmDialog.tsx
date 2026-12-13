@@ -27,13 +27,13 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-surface-border bg-surface p-6 shadow-2xl">
-        <h2 id="confirm-dialog-title" className="text-lg font-bold text-ink">
+      <div className="w-full max-w-sm rounded-3xl border border-surface-border bg-surface p-6 shadow-2xl">
+        <h2 id="confirm-dialog-title" className="text-lg font-extrabold text-ink">
           {title}
         </h2>
         <p className="mt-2 text-sm text-ink-muted">{description}</p>
@@ -43,7 +43,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isPending}
             onClick={onCancel}
-            className="rounded-lg border border-surface-border bg-surface-elevated px-4 py-2 text-sm font-medium text-ink hover:bg-slate-800"
+            className="rounded-xl border border-surface-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-elevated"
           >
             Keep it
           </button>
@@ -51,7 +51,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isPending}
             onClick={onConfirm}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
+            className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-50"
           >
             {isPending ? 'Processing...' : confirmLabel}
           </button>
