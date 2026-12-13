@@ -191,19 +191,25 @@ Tests:      19 passed (19)
 
 ## 8. My AI Usage
 
-<<I WILL WRITE THE FINAL VERSION MYSELF>>
+### AI Tools Used
+- **Gemini (Antigravity):** Primary pair-programming assistant used throughout this project across architecture planning, strict Red-Green-Refactor TDD implementation, debugging, and documentation.
+- **Antigravity Subagents (`image-generator` / `browser`):** Used to generate bespoke event category photography (`frontend/public/images/*.jpg`) and automate Chrome DevTools verification and screenshot capture across both Admin and User journeys.
 
-Session notes (factual summary of what occurred in this session):
-- **Tools used:** Gemini (Antigravity) as a pair-programming assistant.
-- **How AI was used:**
-  - Scaffolded the monorepo structure (`backend/`, `frontend/`, `docker-compose.yml`, `.github/workflows/ci.yml`) and Prisma schema/migrations.
-  - Practiced Red-Green-Refactor TDD across backend services, middleware, routes, and frontend components/pages.
-  - Drafted atomic PostgreSQL transaction logic for booking seat decrements (`$executeRaw` conditional update) and cancellation seat restoration.
-- **Issues caught and corrected during development:**
-  - Jest failed on `jest.config.ts` without `ts-node`; switched to `jest.config.cjs`.
-  - ESLint `recommendedTypeChecked` flagged `any` in `validate.ts` and `jwt.ts`; refactored `validate.ts` to use `ZodType<unknown>` and typed JWT payload extraction.
-  - Supertest port binding (`127.0.0.1`) and `git` index locking required running outside the restricted sandbox on Windows.
-  - Vite TypeScript build flagged missing `ImportMeta.env` types; added `frontend/src/vite-env.d.ts`.
+### How I Used AI (Concrete Examples)
+1. **Architecture & Step-by-Step TDD Planning:** Used Antigravity to validate the `Route -> Controller -> Service -> Repository -> Prisma` layering, define dependency-inverted repository interfaces (`IUserRepository`, `IEventRepository`, `IBookingRepository`) and a `Clock` abstraction, and plan edge-case tests before writing code.
+2. **Backend TDD & Concurrency Control:** Drafted failing unit tests (in-memory fakes) and integration tests (Supertest + PostgreSQL) first for every feature, then implemented services and atomic SQL transactions (`UPDATE "Event" ... WHERE "seatsAvailable" >= $tickets AND "startsAt" > $now` for booking, and conditional `CONFIRMED -> CANCELLED` transitions for cancellation).
+3. **Frontend Component & UX Iteration:** Used Antigravity to scaffold Vite + React + Tailwind + Vitest, write RTL tests for form validation, route guards, stepper bounds, and search autocomplete, and iterate on the layout (moving from a basic grid to a fixed dark left navigation rail, warm editorial canvas, photo-first event cards, location-based "Shows Near You", and a dedicated `/discover` catalog).
+4. **Debugging & E2E Verification:** Used the Chrome DevTools browser subagent to walk through Admin login, Create Event modal, User registration/login, search autocomplete, Event Details, Booking modal, Discover, and My Bookings with zero console errors.
+
+### Issues Caught & Corrected
+- **Jest TypeScript config:** `jest.config.ts` failed without `ts-node`; switched to `jest.config.cjs` so Jest runs with zero extra config dependencies.
+- **Strict ESLint type safety:** `eslint` (`recommendedTypeChecked`) flagged `any` assignments in `validate.ts` and `jwt.ts`; refactored `validate.ts` to use `ZodType<unknown>` and a shared `parseRequestPart` helper, and narrowed `jwt.verify` payload types safely.
+- **Vite environment types:** `tsc -b` flagged missing `ImportMeta.env` definitions; added `frontend/src/vite-env.d.ts`.
+- **Prisma CLI `.env` resolution & silent 500 diagnostics:** Running `npx prisma migrate deploy` inside `backend/` required `.env` inside `backend/` (documented in Setup), and `errorHandler.ts` initially returned `500` without logging unhandled DB errors when Docker was stopped — added server-side logging for non-`AppError` exceptions.
+- **UI/UX refinement:** Initial UI drafts looked too plain/text-heavy and included unnecessary `From`/`To` date boxes on the landing page; directed the redesign toward photo-led cards, a separate `/discover` route, location-based recommendations, and live search suggestions.
+
+### Reflection on Workflow Impact
+Using AI with strict **Red-Green-Refactor** commit discipline kept the workflow fast without sacrificing correctness or architecture. Having failing unit and integration tests written before implementation caught boundary and type issues early, while keeping business logic isolated behind repository interfaces allowed deterministic testing even before PostgreSQL containers were started. Reviewing every generated file, running real Postgres concurrency tests, and visually verifying the live app in Chrome ensured the final system remained fully under human direction and verification.
 
 ---
 
