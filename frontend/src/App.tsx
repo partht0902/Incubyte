@@ -7,6 +7,7 @@ import { ToastProvider } from './context/ToastContext';
 import { AdminPage } from './pages/AdminPage';
 import { BookingsPage } from './pages/BookingsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DiscoverPage } from './pages/DiscoverPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -34,6 +35,14 @@ export function App() {
                   element={
                     <ProtectedRoute>
                       <DashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/discover"
+                  element={
+                    <ProtectedRoute>
+                      <DiscoverPage />
                     </ProtectedRoute>
                   }
                 />

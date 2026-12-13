@@ -7,6 +7,7 @@ import { EventCard } from '../components/EventCard';
 import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import { DashboardPage } from '../pages/DashboardPage';
+import { DiscoverPage } from '../pages/DiscoverPage';
 
 const futureIso = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
 const pastIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -130,7 +131,7 @@ describe('EventCard & DashboardPage', () => {
       renderWithProviders(<DashboardPage />);
 
       expect(await screen.findByText(/what you may like/i)).toBeInTheDocument();
-      expect(screen.getByText(/shows near you/i)).toBeInTheDocument();
+      expect(screen.getByText(/shows near me/i)).toBeInTheDocument();
 
       const detailButtons = await screen.findAllByRole('button', { name: /view details/i });
       await user.click(detailButtons[0]!);
@@ -181,7 +182,7 @@ describe('EventCard & DashboardPage', () => {
 
       renderWithProviders(<DashboardPage />);
 
-      const searchInput = await screen.findByLabelText(/search by name/i);
+      const searchInput = await screen.findByLabelText(/search upcoming events/i);
       await user.type(searchInput, 'Rock');
 
       const listbox = await screen.findByRole('listbox', { name: /search suggestions/i });
@@ -189,18 +190,10 @@ describe('EventCard & DashboardPage', () => {
       expect(listbox).toHaveTextContent('Rock Concert');
     });
 
-    it('shows empty state when filtered search returns no events', async () => {
+    it('shows empty state on DiscoverPage when filtered search returns no events', async () => {
       const user = userEvent.setup();
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
         const url = String(input);
-        if (url.includes('/api/bookings/me')) {
-          return Promise.resolve(
-            new Response(JSON.stringify({ bookings: [] }), {
-              status: 200,
-              headers: { 'Content-Type': 'application/json' },
-            }),
-          );
-        }
         if (url.includes('/api/events/search')) {
           return Promise.resolve(
             new Response(
@@ -229,7 +222,7 @@ describe('EventCard & DashboardPage', () => {
         );
       });
 
-      renderWithProviders(<DashboardPage />);
+      renderWithProviders(<DiscoverPage />);
 
       expect((await screen.findAllByText('Rock Concert')).length).toBeGreaterThan(0);
 
