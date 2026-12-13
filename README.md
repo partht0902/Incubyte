@@ -5,8 +5,8 @@ A full-stack **Event Ticket Booking System** built with strict **Test-Driven Dev
 ## 1. Features & Tech Stack
 
 ### Features
-- **Authentication & RBAC:** Public registration (always `USER`), login with JWT (`bcrypt` password hashing, enumeration-safe `401` errors), and `ADMIN` seeding via script.
-- **Event Discovery & Search:** Upcoming events sorted chronologically with pagination, debounced search (`300ms`), and URL-synced filters (`q`, `venue`, `category`, date range, price range).
+- **Authentication & RBAC:** Public registration (always `USER`), login with JWT (`bcrypt` password hashing, enumeration-safe `401` errors), and `ADMIN` seeding via script (plus 8 sample upcoming events).
+- **Editorial Showcase & Discovery (`/`, `/discover`):** Photo-first upcoming shows showcase, location-based **Shows Near You**, search-aware **What You May Like** recommendations, live autocomplete search dropdown, and a dedicated `/discover` page with category/venue/price filters synced to URL query params.
 - **Atomic Ticket Booking:** Ticket stepper (`1..seatsAvailable`), live total calculation, snapshot `unitPrice` at booking time, and race-safe conditional SQL updates inside a PostgreSQL transaction.
 - **My Bookings & Cancellation:** View personal bookings newest-first with status chips (`CONFIRMED` / `CANCELLED`), and cancel before event start with atomic seat restoration.
 - **Admin Management:** Create, edit, delete (guarded against confirmed bookings), and add seats to events with inline server error feedback.
@@ -155,7 +155,7 @@ src/services/ coverage: 96.19% Stmts | 92.00% Branch | 100.0% Funcs | 96.19% Lin
 **Frontend (`vitest run`):**
 ```text
 Test Files: 5 passed (5)
-Tests:      17 passed (17)
+Tests:      19 passed (19)
 ```
 
 ---
