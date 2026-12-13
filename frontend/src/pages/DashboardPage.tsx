@@ -1,5 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { Compass, MapPin, Search, Sparkles, X } from 'lucide-react';
+import {
+  ArrowDown,
+  Compass,
+  Flame,
+  MapPin,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { fetchMyBookings } from '../api/bookings';
@@ -80,7 +89,6 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
     debouncedQ || venue || category || from || to || minPrice || maxPrice,
   );
 
-  // Main catalog query (either filtered search or upcoming events)
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['events', { debouncedQ, venue, category, from, to, minPrice, maxPrice, page }],
     queryFn: () =>
@@ -99,19 +107,16 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
         : fetchEvents(page, 12),
   });
 
-  // Unfiltered upcoming events for discovery sections (What You May Like & Shows Near You)
   const { data: discoveryData } = useQuery({
     queryKey: ['events', 'discovery'],
     queryFn: () => fetchEvents(1, 24),
   });
 
-  // User bookings to personalize "What You May Like"
   const { data: myBookingsData } = useQuery({
     queryKey: ['bookings', 'me'],
     queryFn: fetchMyBookings,
   });
 
-  // Live autocomplete query when typing in the search bar
   const trimmedSearch = debouncedAutocompleteQ.trim();
   const { data: autocompleteData } = useQuery({
     queryKey: ['events', 'autocomplete', trimmedSearch],
@@ -120,6 +125,7 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
   });
 
   const discoveryEvents = useMemo(() => discoveryData?.items ?? [], [discoveryData]);
+  const featuredEvents = useMemo(() => discoveryEvents.slice(0, 2), [discoveryEvents]);
 
   const recommendedEvents = useMemo(() => {
     const preferredCategories = new Set(
@@ -163,379 +169,485 @@ export function DashboardPage({ onSelectEvent }: DashboardPageProps) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Hero Dashboard Overview */}
-      <section className="rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 p-6 text-white shadow-md sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
-              <Compass className="h-3.5 w-3.5" />
-              Live Event Discovery
-            </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Discover &amp; Book Upcoming Shows
-            </h1>
-            <p className="mt-1.5 text-sm text-indigo-100">
-              Explore concerts, conferences, sports, and theatre happening around you.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => updateFilter('category', '')}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  category === ''
-                    ? 'bg-white text-brand-700'
-                    : 'bg-white/15 text-white hover:bg-white/25'
-                }`}
-              >
-                All
-              </button>
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => updateFilter('category', cat)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                    category === cat
-                      ? 'bg-white text-brand-700'
-                      : 'bg-white/15 text-white hover:bg-white/25'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <div className="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-              <p className="text-xs text-indigo-100">Upcoming Shows</p>
-              <p className="mt-1 text-2xl font-bold">{discoveryData?.total ?? data?.total ?? 0}</p>
-            </div>
-            <div className="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-              <p className="text-xs text-indigo-100">Seats Available</p>
-              <p className="mt-1 text-2xl font-bold">{totalSeatsLeft}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Search & Filters with Live Autocomplete */}
-      <section
-        aria-label="Event filters"
-        className="grid grid-cols-1 gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
+    <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+      {/* Left Event Options & Filters Sidebar */}
+      <aside
+        aria-label="Event options and filters"
+        className="w-full shrink-0 space-y-6 rounded-2xl border border-surface-border bg-surface p-5 shadow-lg lg:sticky lg:top-24 lg:w-72"
       >
-        <div ref={searchBoxRef} className="relative sm:col-span-2">
-          <label htmlFor="search-q" className="block text-xs font-medium text-ink-muted">
-            Search by name
-          </label>
-          <div className="relative mt-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              id="search-q"
-              type="search"
-              autoComplete="off"
-              placeholder="Concert, conference, sports..."
-              value={qInput}
-              onFocus={() => setShowSuggestions(true)}
-              onChange={(e) => {
-                setQInput(e.target.value);
-                setShowSuggestions(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setShowSuggestions(false);
-              }}
-              className="w-full rounded-lg border border-surface-border py-2 pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
-
-          {showSuggestions && qInput.trim().length > 0 && autocompleteData && (
-            <ul
-              role="listbox"
-              aria-label="Search suggestions"
-              className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-surface-border bg-surface py-1 shadow-lg"
-            >
-              {autocompleteData.items.length === 0 ? (
-                <li className="px-4 py-2.5 text-sm text-ink-muted">
-                  No matching upcoming shows
-                </li>
-              ) : (
-                autocompleteData.items.map((item) => (
-                  <li key={item.id} role="option" aria-selected={false}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowSuggestions(false);
-                        setDetailEvent(item);
-                      }}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-brand-50/70"
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-ink">{item.name}</p>
-                        <p className="text-xs text-ink-muted">
-                          {item.venue} • {formatEventDate(item.startsAt)}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <span className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
-                          {item.category}
-                        </span>
-                        <p className="mt-0.5 text-xs font-semibold text-ink">
-                          {formatCurrency(item.ticketPrice)}
-                        </p>
-                      </div>
-                    </button>
-                  </li>
-                ))
-              )}
-            </ul>
-          )}
-        </div>
-
         <div>
-          <label htmlFor="filter-category" className="block text-xs font-medium text-ink-muted">
-            Category
-          </label>
-          <select
-            id="filter-category"
-            value={category}
-            onChange={(e) => updateFilter('category', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          >
-            <option value="">All categories</option>
-            <option value="CONCERT">Concert</option>
-            <option value="CONFERENCE">Conference</option>
-            <option value="SPORTS">Sports</option>
-            <option value="THEATRE">Theatre</option>
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="filter-venue" className="block text-xs font-medium text-ink-muted">
-            Venue
-          </label>
-          <input
-            id="filter-venue"
-            type="text"
-            placeholder="Any venue"
-            value={venue}
-            onChange={(e) => updateFilter('venue', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="filter-from" className="block text-xs font-medium text-ink-muted">
-            From date
-          </label>
-          <input
-            id="filter-from"
-            type="date"
-            value={from}
-            onChange={(e) => updateFilter('from', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="filter-to" className="block text-xs font-medium text-ink-muted">
-            To date
-          </label>
-          <input
-            id="filter-to"
-            type="date"
-            value={to}
-            onChange={(e) => updateFilter('to', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="filter-min-price" className="block text-xs font-medium text-ink-muted">
-            Min price (INR)
-          </label>
-          <input
-            id="filter-min-price"
-            type="number"
-            min={0}
-            value={minPrice}
-            onChange={(e) => updateFilter('minPrice', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          />
-        </div>
-
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <label htmlFor="filter-max-price" className="block text-xs font-medium text-ink-muted">
-              Max price (INR)
-            </label>
-            <input
-              id="filter-max-price"
-              type="number"
-              min={0}
-              value={maxPrice}
-              onChange={(e) => updateFilter('maxPrice', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
-          {hasFilters && (
+          <p className="text-xs font-bold uppercase tracking-widest text-brand-400">
+            Event Options
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2 lg:flex-col">
             <button
               type="button"
-              onClick={clearFilters}
-              aria-label="Clear filters"
-              className="inline-flex h-[38px] items-center gap-1 rounded-lg border border-surface-border px-3 text-xs font-medium text-ink-muted hover:bg-slate-100 hover:text-ink"
+              onClick={() => updateFilter('category', '')}
+              className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${
+                category === ''
+                  ? 'bg-brand-500 text-slate-950'
+                  : 'bg-surface-elevated text-ink-muted hover:text-ink'
+              }`}
             >
-              <X className="h-3.5 w-3.5" />
-              Clear
+              <span>All Upcoming</span>
+              <span className="text-xs opacity-80">{discoveryData?.total ?? 0}</span>
             </button>
-          )}
-        </div>
-      </section>
-
-      {/* What You May Like */}
-      {!hasFilters && recommendedEvents.length > 0 && (
-        <section aria-label="What you may like" className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-brand-600" />
-            <h2 className="text-xl font-bold text-ink">What You May Like</h2>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recommendedEvents.map((event) => (
-              <EventCard
-                key={`rec-${event.id}`}
-                event={event}
-                onBook={openBooking}
-                onViewDetails={(evt) => setDetailEvent(evt)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Shows Near You */}
-      {!hasFilters && discoveryEvents.length > 0 && (
-        <section aria-label="Shows near you" className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-brand-600" />
-              <h2 className="text-xl font-bold text-ink">Shows Near You</h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
               <button
+                key={cat}
                 type="button"
-                onClick={() => setNearMeVenue('')}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  nearMeVenue === ''
-                    ? 'border-brand-600 bg-brand-50 text-brand-700'
-                    : 'border-surface-border bg-surface text-ink-muted hover:text-ink'
+                onClick={() => updateFilter('category', cat)}
+                className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${
+                  category === cat
+                    ? 'bg-brand-500 text-slate-950'
+                    : 'bg-surface-elevated text-ink-muted hover:text-ink'
                 }`}
               >
-                All Venues
+                <span>{cat}</span>
               </button>
-              {availableVenues.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setNearMeVenue(v)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                    nearMeVenue === v
-                      ? 'border-brand-600 bg-brand-50 text-brand-700'
-                      : 'border-surface-border bg-surface text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {v}
-                </button>
-              ))}
+            ))}
+          </div>
+        </div>
+
+        <nav aria-label="Dashboard sections" className="hidden border-t border-surface-border pt-5 lg:block">
+          <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">Explore</p>
+          <ul className="mt-2.5 space-y-1 text-sm">
+            <li>
+              <a
+                href="#featured-shows"
+                className="block rounded-lg px-3 py-1.5 text-ink-muted hover:bg-surface-elevated hover:text-brand-400"
+              >
+                Featured Upcoming
+              </a>
+            </li>
+            <li>
+              <a
+                href="#what-you-may-like"
+                className="block rounded-lg px-3 py-1.5 text-ink-muted hover:bg-surface-elevated hover:text-brand-400"
+              >
+                What You May Like
+              </a>
+            </li>
+            <li>
+              <a
+                href="#shows-near-you"
+                className="block rounded-lg px-3 py-1.5 text-ink-muted hover:bg-surface-elevated hover:text-brand-400"
+              >
+                Shows Near You
+              </a>
+            </li>
+            <li>
+              <a
+                href="#discover-more"
+                className="block rounded-lg px-3 py-1.5 text-ink-muted hover:bg-surface-elevated hover:text-brand-400"
+              >
+                Discover More
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        {/* Detailed Filters */}
+        <section aria-label="Event filters" className="space-y-3 border-t border-surface-border pt-5">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-ink-muted">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-brand-400" />
+              Refine
+            </span>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                aria-label="Clear filters"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-400 hover:underline"
+              >
+                <X className="h-3 w-3" />
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="filter-category" className="block text-xs font-medium text-ink-muted">
+              Category
+            </label>
+            <select
+              id="filter-category"
+              value={category}
+              onChange={(e) => updateFilter('category', e.target.value)}
+              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            >
+              <option value="">All categories</option>
+              <option value="CONCERT">Concert</option>
+              <option value="CONFERENCE">Conference</option>
+              <option value="SPORTS">Sports</option>
+              <option value="THEATRE">Theatre</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="filter-venue" className="block text-xs font-medium text-ink-muted">
+              Venue
+            </label>
+            <input
+              id="filter-venue"
+              type="text"
+              placeholder="Any venue"
+              value={venue}
+              onChange={(e) => updateFilter('venue', e.target.value)}
+              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label htmlFor="filter-from" className="block text-xs font-medium text-ink-muted">
+                From
+              </label>
+              <input
+                id="filter-from"
+                type="date"
+                value={from}
+                onChange={(e) => updateFilter('from', e.target.value)}
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-2.5 py-1.5 text-xs text-ink focus:border-brand-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="filter-to" className="block text-xs font-medium text-ink-muted">
+                To
+              </label>
+              <input
+                id="filter-to"
+                type="date"
+                value={to}
+                onChange={(e) => updateFilter('to', e.target.value)}
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-2.5 py-1.5 text-xs text-ink focus:border-brand-500 focus:outline-none"
+              />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {nearYouEvents.map((event) => (
-              <EventCard
-                key={`near-${event.id}`}
-                event={event}
-                onBook={openBooking}
-                onViewDetails={(evt) => setDetailEvent(evt)}
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label
+                htmlFor="filter-min-price"
+                className="block text-xs font-medium text-ink-muted"
+              >
+                Min INR
+              </label>
+              <input
+                id="filter-min-price"
+                type="number"
+                min={0}
+                value={minPrice}
+                onChange={(e) => updateFilter('minPrice', e.target.value)}
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-2.5 py-1.5 text-xs text-ink focus:border-brand-500 focus:outline-none"
               />
-            ))}
+            </div>
+            <div>
+              <label
+                htmlFor="filter-max-price"
+                className="block text-xs font-medium text-ink-muted"
+              >
+                Max INR
+              </label>
+              <input
+                id="filter-max-price"
+                type="number"
+                min={0}
+                value={maxPrice}
+                onChange={(e) => updateFilter('maxPrice', e.target.value)}
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-2.5 py-1.5 text-xs text-ink focus:border-brand-500 focus:outline-none"
+              />
+            </div>
           </div>
         </section>
-      )}
+      </aside>
 
-      {/* All Upcoming Events */}
-      <section aria-label="All upcoming events" className="space-y-4">
-        <h2 className="text-xl font-bold text-ink">
-          {hasFilters ? 'Matching Events' : 'All Upcoming Events'}
-        </h2>
+      {/* Main Content Area */}
+      <div className="min-w-0 flex-1 space-y-12">
+        {/* Search Bar + Hero */}
+        <section className="relative overflow-visible rounded-2xl border border-surface-border bg-gradient-to-br from-surface-elevated via-surface to-surface-muted p-6 shadow-xl sm:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-400">
+                <Compass className="h-3.5 w-3.5" />
+                Live Entertainment
+              </span>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                Unforgettable Nights, <span className="text-brand-400">Booked Instantly</span>
+              </h1>
+              <p className="mt-2 text-sm text-ink-muted">
+                Browse massive upcoming shows, discover curated picks, and lock in your seats.
+              </p>
+            </div>
 
-        {isLoading && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-56 animate-pulse rounded-xl border border-surface-border bg-slate-200/70"
+            <div className="flex gap-3">
+              <div className="rounded-xl border border-surface-border bg-surface-muted/80 px-4 py-3 text-center">
+                <p className="text-xs text-ink-muted">Shows</p>
+                <p className="text-2xl font-extrabold text-brand-400">
+                  {discoveryData?.total ?? data?.total ?? 0}
+                </p>
+              </div>
+              <div className="rounded-xl border border-surface-border bg-surface-muted/80 px-4 py-3 text-center">
+                <p className="text-xs text-ink-muted">Seats</p>
+                <p className="text-2xl font-extrabold text-ink">{totalSeatsLeft}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Search Bar with Autocomplete */}
+          <div ref={searchBoxRef} className="relative mt-6">
+            <label htmlFor="search-q" className="sr-only">
+              Search by name
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-brand-400" />
+              <input
+                id="search-q"
+                type="search"
+                autoComplete="off"
+                placeholder="Search concerts, conferences, sports, theatre..."
+                value={qInput}
+                onFocus={() => setShowSuggestions(true)}
+                onChange={(e) => {
+                  setQInput(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setShowSuggestions(false);
+                }}
+                className="w-full rounded-xl border border-surface-border bg-surface-muted py-3 pl-12 pr-4 text-sm text-ink placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
               />
-            ))}
-          </div>
-        )}
+            </div>
 
-        {isError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"
-          >
-            Failed to load events: {(error as Error).message}
+            {showSuggestions && qInput.trim().length > 0 && autocompleteData && (
+              <ul
+                role="listbox"
+                aria-label="Search suggestions"
+                className="absolute z-30 mt-2 max-h-80 w-full overflow-y-auto rounded-xl border border-surface-border bg-surface-elevated py-1 shadow-2xl"
+              >
+                {autocompleteData.items.length === 0 ? (
+                  <li className="px-4 py-3 text-sm text-ink-muted">
+                    No matching upcoming shows
+                  </li>
+                ) : (
+                  autocompleteData.items.map((item) => (
+                    <li key={item.id} role="option" aria-selected={false}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSuggestions(false);
+                          setDetailEvent(item);
+                        }}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-brand-500/10"
+                      >
+                        <div>
+                          <p className="text-sm font-bold text-ink">{item.name}</p>
+                          <p className="text-xs text-ink-muted">
+                            {item.venue} • {formatEventDate(item.startsAt)}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className="inline-block rounded-full bg-brand-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand-400">
+                            {item.category}
+                          </span>
+                          <p className="mt-1 text-xs font-bold text-ink">
+                            {formatCurrency(item.ticketPrice)}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
           </div>
-        )}
+        </section>
 
-        {!isLoading && !isError && data && data.items.length === 0 && (
-          <div className="rounded-xl border border-surface-border bg-surface p-10 text-center">
-            <p className="text-base font-medium text-ink">No upcoming events found</p>
-            <p className="mt-1 text-sm text-ink-muted">
-              Try adjusting your search or filter criteria.
-            </p>
-          </div>
-        )}
-
-        {!isLoading && !isError && data && data.items.length > 0 && (
-          <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {data.items.map((event) => (
+        {/* Huge Upcoming Events Showcase */}
+        {!hasFilters && featuredEvents.length > 0 && (
+          <section id="featured-shows" aria-label="Featured upcoming shows" className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Flame className="h-5 w-5 text-brand-400" />
+                <h2 className="text-2xl font-extrabold tracking-tight text-ink">
+                  Featured Upcoming Shows
+                </h2>
+              </div>
+              <a
+                href="#discover-more"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-400 hover:underline"
+              >
+                Discover more
+                <ArrowDown className="h-4 w-4" />
+              </a>
+            </div>
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              {featuredEvents.map((event) => (
                 <EventCard
-                  key={event.id}
+                  key={`feat-${event.id}`}
+                  event={event}
+                  variant="featured"
+                  onBook={openBooking}
+                  onViewDetails={(evt) => setDetailEvent(evt)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* What You May Like */}
+        {!hasFilters && recommendedEvents.length > 0 && (
+          <section id="what-you-may-like" aria-label="What you may like" className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-brand-400" />
+              <h2 className="text-xl font-extrabold text-ink">What You May Like</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {recommendedEvents.map((event) => (
+                <EventCard
+                  key={`rec-${event.id}`}
                   event={event}
                   onBook={openBooking}
                   onViewDetails={(evt) => setDetailEvent(evt)}
                 />
               ))}
             </div>
-
-            {data.totalPages > 1 && (
-              <div className="flex items-center justify-center gap-3 pt-2">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => updateFilter('page', String(page - 1))}
-                  className="rounded-lg border border-surface-border bg-surface px-3 py-1.5 text-sm font-medium disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <span className="text-sm text-ink-muted">
-                  Page {data.page} of {data.totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={page >= data.totalPages}
-                  onClick={() => updateFilter('page', String(page + 1))}
-                  className="rounded-lg border border-surface-border bg-surface px-3 py-1.5 text-sm font-medium disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            )}
-          </>
+          </section>
         )}
-      </section>
+
+        {/* Shows Near You */}
+        {!hasFilters && discoveryEvents.length > 0 && (
+          <section id="shows-near-you" aria-label="Shows near you" className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-5 w-5 text-brand-400" />
+                <h2 className="text-xl font-extrabold text-ink">Shows Near You</h2>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNearMeVenue('')}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                    nearMeVenue === ''
+                      ? 'border-brand-500 bg-brand-500/15 text-brand-400'
+                      : 'border-surface-border bg-surface text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  All Venues
+                </button>
+                {availableVenues.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setNearMeVenue(v)}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                      nearMeVenue === v
+                        ? 'border-brand-500 bg-brand-500/15 text-brand-400'
+                        : 'border-surface-border bg-surface text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {nearYouEvents.map((event) => (
+                <EventCard
+                  key={`near-${event.id}`}
+                  event={event}
+                  onBook={openBooking}
+                  onViewDetails={(evt) => setDetailEvent(evt)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Discover More / Filtered Catalog */}
+        <section id="discover-more" aria-label="Discover more events" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-extrabold text-ink">
+              {hasFilters ? 'Matching Events' : 'Discover More Shows'}
+            </h2>
+            {data && (
+              <span className="text-xs font-medium text-ink-muted">
+                {data.total} event(s)
+              </span>
+            )}
+          </div>
+
+          {isLoading && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-56 animate-pulse rounded-2xl border border-surface-border bg-surface"
+                />
+              ))}
+            </div>
+          )}
+
+          {isError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-500/40 bg-red-500/10 p-6 text-sm text-red-300"
+            >
+              Failed to load events: {(error as Error).message}
+            </div>
+          )}
+
+          {!isLoading && !isError && data && data.items.length === 0 && (
+            <div className="rounded-2xl border border-surface-border bg-surface p-10 text-center">
+              <p className="text-base font-semibold text-ink">No upcoming events found</p>
+              <p className="mt-1 text-sm text-ink-muted">
+                Try adjusting your search or filter criteria.
+              </p>
+            </div>
+          )}
+
+          {!isLoading && !isError && data && data.items.length > 0 && (
+            <>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {data.items.map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    onBook={openBooking}
+                    onViewDetails={(evt) => setDetailEvent(evt)}
+                  />
+                ))}
+              </div>
+
+              {data.totalPages > 1 && (
+                <div className="flex items-center justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => updateFilter('page', String(page - 1))}
+                    className="rounded-lg border border-surface-border bg-surface px-3.5 py-1.5 text-sm font-medium text-ink hover:bg-surface-elevated disabled:opacity-50"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-sm text-ink-muted">
+                    Page {data.page} of {data.totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= data.totalPages}
+                    onClick={() => updateFilter('page', String(page + 1))}
+                    className="rounded-lg border border-surface-border bg-surface px-3.5 py-1.5 text-sm font-medium text-ink hover:bg-surface-elevated disabled:opacity-50"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </div>
 
       {detailEvent && (
         <EventDetailModal

@@ -86,8 +86,8 @@ export function BookingsPage() {
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         booking.status === 'CONFIRMED'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-slate-200 text-slate-700'
+                          ? 'bg-emerald-500/15 text-emerald-300'
+                          : 'bg-surface-elevated text-ink-muted'
                       }`}
                     >
                       {booking.status}
@@ -122,7 +122,7 @@ export function BookingsPage() {
                     <button
                       type="button"
                       onClick={() => setBookingToCancel(booking)}
-                      className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500"
+                      className="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-sm font-semibold text-red-300 hover:bg-red-500/20 focus:outline-none focus:ring-2 focus:ring-red-500"
                     >
                       Cancel booking
                     </button>

@@ -92,12 +92,12 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-event-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-surface-border bg-surface p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-surface-border bg-surface p-6 shadow-2xl">
         <div className="flex items-center justify-between">
           <h2 id="admin-event-modal-title" className="text-lg font-bold text-ink">
             {isEditing ? 'Edit Event' : 'Create Event'}
@@ -106,7 +106,7 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-ink-muted hover:bg-slate-100"
+            className="rounded-lg p-1 text-ink-muted hover:bg-surface-elevated hover:text-ink"
           >
             <X className="h-5 w-5" />
           </button>
@@ -115,7 +115,7 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
         {serverError && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300"
           >
             {serverError}
           </div>
@@ -138,9 +138,9 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
                 id="evt-code"
                 type="text"
                 {...register('code')}
-                className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm uppercase focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm uppercase text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
-              {errors.code && <p className="mt-1 text-xs text-red-600">{errors.code.message}</p>}
+              {errors.code && <p className="mt-1 text-xs text-red-400">{errors.code.message}</p>}
             </div>
 
             <div>
@@ -150,7 +150,7 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
               <select
                 id="evt-category"
                 {...register('category')}
-                className="mt-1 w-full rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               >
                 <option value="CONCERT">Concert</option>
                 <option value="CONFERENCE">Conference</option>
@@ -168,9 +168,9 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
               id="evt-name"
               type="text"
               {...register('name')}
-              className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
-            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
+            {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
           </div>
 
           <div>
@@ -181,9 +181,9 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
               id="evt-venue"
               type="text"
               {...register('venue')}
-              className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
-            {errors.venue && <p className="mt-1 text-xs text-red-600">{errors.venue.message}</p>}
+            {errors.venue && <p className="mt-1 text-xs text-red-400">{errors.venue.message}</p>}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -195,10 +195,10 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
                 id="evt-startsAt"
                 type="datetime-local"
                 {...register('startsAt')}
-                className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
               {errors.startsAt && (
-                <p className="mt-1 text-xs text-red-600">{errors.startsAt.message}</p>
+                <p className="mt-1 text-xs text-red-400">{errors.startsAt.message}</p>
               )}
             </div>
 
@@ -212,10 +212,10 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
                 step="0.01"
                 min={0}
                 {...register('ticketPriceInr')}
-                className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
               {errors.ticketPriceInr && (
-                <p className="mt-1 text-xs text-red-600">{errors.ticketPriceInr.message}</p>
+                <p className="mt-1 text-xs text-red-400">{errors.ticketPriceInr.message}</p>
               )}
             </div>
 
@@ -228,10 +228,10 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
                 type="number"
                 min={1}
                 {...register('totalSeats')}
-                className="mt-1 w-full rounded-lg border border-surface-border px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="mt-1 w-full rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
               {errors.totalSeats && (
-                <p className="mt-1 text-xs text-red-600">{errors.totalSeats.message}</p>
+                <p className="mt-1 text-xs text-red-400">{errors.totalSeats.message}</p>
               )}
             </div>
           </div>
@@ -240,14 +240,14 @@ export function AdminEventModal({ existing, onClose }: AdminEventModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-surface-border px-4 py-2 text-sm font-medium text-ink hover:bg-slate-100"
+              className="rounded-lg border border-surface-border bg-surface-elevated px-4 py-2 text-sm font-medium text-ink hover:bg-slate-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50"
+              className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50"
             >
               {mutation.isPending ? 'Saving...' : 'Save event'}
             </button>

@@ -39,32 +39,32 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-detail-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-surface-border bg-surface p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-2xl border border-surface-border bg-surface p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-400">
               Event Details
             </p>
-            <h2 id="event-detail-title" className="mt-1 text-2xl font-bold text-ink">
+            <h2 id="event-detail-title" className="mt-1 text-2xl font-extrabold text-ink">
               {event.name}
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+              <span className="inline-flex items-center rounded-full border border-brand-500/30 bg-brand-500/10 px-2.5 py-0.5 text-xs font-semibold text-brand-400">
                 {event.category}
               </span>
               <span className="font-mono text-xs text-ink-muted">{event.code}</span>
               {isSoldOut && (
-                <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                <span className="inline-flex items-center rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-semibold text-red-400">
                   Sold out
                 </span>
               )}
               {hasStarted && (
-                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
                   Started
                 </span>
               )}
@@ -75,36 +75,36 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
             type="button"
             onClick={onClose}
             aria-label="Close event details"
-            className="rounded-lg p-1.5 text-ink-muted hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-elevated hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <dl className="mt-5 grid grid-cols-1 gap-3 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2">
+        <dl className="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-surface-border bg-surface-elevated p-4 text-sm sm:grid-cols-2">
           <div className="flex items-start gap-2.5">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
             <div>
               <dt className="text-xs text-ink-muted">Venue</dt>
               <dd className="font-medium text-ink">{event.venue}</dd>
             </div>
           </div>
           <div className="flex items-start gap-2.5">
-            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
             <div>
               <dt className="text-xs text-ink-muted">Date &amp; time</dt>
               <dd className="font-medium text-ink">{formatEventDate(event.startsAt)}</dd>
             </div>
           </div>
           <div className="flex items-start gap-2.5">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
             <div>
               <dt className="text-xs text-ink-muted">Countdown</dt>
               <dd className="font-medium text-ink">{getRelativeStartLabel(event.startsAt)}</dd>
             </div>
           </div>
           <div className="flex items-start gap-2.5">
-            <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+            <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
             <div>
               <dt className="text-xs text-ink-muted">Availability</dt>
               <dd className="font-medium text-ink">
@@ -119,9 +119,9 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
             <span>Seat capacity</span>
             <span>{bookedPercent}% filled</span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-elevated">
             <div
-              className="h-full rounded-full bg-brand-600 transition-all"
+              className="h-full rounded-full bg-brand-500 transition-all"
               style={{ width: `${bookedPercent}%` }}
             />
           </div>
@@ -130,13 +130,13 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
         <div className="mt-6 flex items-center justify-between border-t border-surface-border pt-4">
           <div>
             <p className="text-xs text-ink-muted">Ticket price</p>
-            <p className="text-xl font-bold text-ink">{formatCurrency(event.ticketPrice)}</p>
+            <p className="text-xl font-extrabold text-ink">{formatCurrency(event.ticketPrice)}</p>
           </div>
           <div className="flex gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-surface-border px-4 py-2 text-sm font-medium text-ink hover:bg-slate-100"
+              className="rounded-lg border border-surface-border bg-surface-elevated px-4 py-2 text-sm font-medium text-ink hover:bg-slate-800"
             >
               Close
             </button>
@@ -147,7 +147,7 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
                 onClose();
                 onBook(event);
               }}
-              className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+              className="rounded-lg bg-brand-500 px-5 py-2 text-sm font-bold text-slate-950 hover:bg-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:cursor-not-allowed disabled:bg-surface-elevated disabled:text-ink-muted"
             >
               Book tickets
             </button>
