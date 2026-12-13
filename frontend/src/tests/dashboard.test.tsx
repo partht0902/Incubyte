@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import type { EventItem } from '../api/events';
 import { EventCard } from '../components/EventCard';
 import { AuthProvider } from '../context/AuthContext';
+import { ToastProvider } from '../context/ToastContext';
 import { DashboardPage } from '../pages/DashboardPage';
 
 const futureIso = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
@@ -24,13 +25,34 @@ const baseEvent: EventItem = {
   updatedAt: futureIso,
 };
 
+const secondEvent: EventItem = {
+  id: 'evt-2',
+  code: 'TECH-1',
+  name: 'React Summit',
+  venue: 'Bengaluru Convention Center',
+  category: 'CONFERENCE',
+  startsAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+  ticketPrice: 250000,
+  totalSeats: 200,
+  seatsAvailable: 120,
+  createdAt: futureIso,
+  updatedAt: futureIso,
+};
+
 function renderWithProviders(ui: React.ReactElement, initialEntries = ['/']) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <MemoryRouter
+            initialEntries={initialEntries}
+            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+          >
+            {ui}
+          </MemoryRouter>
+        </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>,
   );
 }
@@ -79,11 +101,121 @@ describe('EventCard & DashboardPage', () => {
   });
 
   describe('DashboardPage', () => {
-    it('renders fetched events and shows empty state when search returns none', async () => {
+    it('renders You May Like, Shows Near You, and opens Event Detail modal', async () => {
       const user = userEvent.setup();
-      const fetchSpy = vi
-        .spyOn(globalThis, 'fetch')
-        .mockResolvedValueOnce(
+      vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+        const url = String(input);
+        if (url.includes('/api/bookings/me')) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ bookings: [] }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              items: [baseEvent, secondEvent],
+              total: 2,
+              page: 1,
+              limit: 12,
+              totalPages: 1,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      });
+
+      renderWithProviders(<DashboardPage />);
+
+      expect(await screen.findByText(/what you may like/i)).toBeInTheDocument();
+      expect(screen.getByText(/shows near you/i)).toBeInTheDocument();
+
+      const detailButtons = await screen.findAllByRole('button', { name: /view details/i });
+      await user.click(detailButtons[0]!);
+
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText(/event details/i)).toBeInTheDocument();
+    });
+
+    it('shows autocomplete suggestions in the search bar when typing', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+        const url = String(input);
+        if (url.includes('/api/bookings/me')) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ bookings: [] }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          );
+        }
+        if (url.includes('/api/events/search')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                items: [baseEvent],
+                total: 1,
+                page: 1,
+                limit: 12,
+                totalPages: 1,
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              items: [baseEvent, secondEvent],
+              total: 2,
+              page: 1,
+              limit: 12,
+              totalPages: 1,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      });
+
+      renderWithProviders(<DashboardPage />);
+
+      const searchInput = await screen.findByLabelText(/search by name/i);
+      await user.type(searchInput, 'Rock');
+
+      const listbox = await screen.findByRole('listbox', { name: /search suggestions/i });
+      expect(listbox).toBeInTheDocument();
+      expect(listbox).toHaveTextContent('Rock Concert');
+    });
+
+    it('shows empty state when filtered search returns no events', async () => {
+      const user = userEvent.setup();
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+        const url = String(input);
+        if (url.includes('/api/bookings/me')) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ bookings: [] }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          );
+        }
+        if (url.includes('/api/events/search')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                items: [],
+                total: 0,
+                page: 1,
+                limit: 12,
+                totalPages: 1,
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          );
+        }
+        return Promise.resolve(
           new Response(
             JSON.stringify({
               items: [baseEvent],
@@ -94,19 +226,8 @@ describe('EventCard & DashboardPage', () => {
             }),
             { status: 200, headers: { 'Content-Type': 'application/json' } },
           ),
-        )
-        .mockResolvedValueOnce(
-          new Response(
-            JSON.stringify({
-              items: [],
-              total: 0,
-              page: 1,
-              limit: 12,
-              totalPages: 1,
-            }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } },
-          ),
         );
+      });
 
       renderWithProviders(<DashboardPage />);
 
