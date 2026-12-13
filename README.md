@@ -47,9 +47,10 @@ docker compose up -d
 ```
 
 ### 2. Configure Environment Variables
-Copy `.env.example` to `.env` at the repository root (and adjust secrets if needed):
+Copy `.env.example` to `.env` at the repository root **and** inside `backend/` so Prisma CLI picks up `DATABASE_URL`:
 ```bash
 cp .env.example .env
+cp .env.example backend/.env
 ```
 
 Default seeded admin credentials from `.env.example`:
