@@ -163,14 +163,29 @@ Tests:      19 passed (19)
 
 ## 7. Screenshots
 
-Place captured UI screenshots in `docs/screenshots/` for:
-- `login.png` — Login page
-- `register.png` — Registration page
-- `dashboard.png` — Upcoming events dashboard
-- `search-filters.png` — URL-synced search & filters
-- `booking-modal.png` — Ticket stepper & live total modal
-- `my-bookings.png` — My Bookings list & cancel dialog
-- `admin-events.png` — Admin event table, create/edit & add-seats modals
+### Authentication
+| Login | Register |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) |
+
+### User Experience
+- **Upcoming Shows Hero & Showcase:**
+  ![Dashboard](docs/screenshots/dashboard.png)
+- **Full Dashboard (Upcoming, Shows Near Me, What You May Like):**
+  ![Dashboard Full](docs/screenshots/dashboard-full.png)
+- **Live Search Autocomplete & Event Details:**
+  | Search Autocomplete | Event Details Modal |
+  |---|---|
+  | ![Search Autocomplete](docs/screenshots/search-autocomplete.png) | ![Event Details](docs/screenshots/event-details.png) |
+- **Ticket Booking, Discover Catalog & My Bookings:**
+  | Booking Modal | Discover & Filter | My Bookings |
+  |---|---|---|
+  | ![Booking Modal](docs/screenshots/booking-modal.png) | ![Discover](docs/screenshots/discover.png) | ![My Bookings](docs/screenshots/my-bookings.png) |
+
+### Admin Experience
+| Admin Events Table | Create Event Modal |
+|---|---|
+| ![Admin Events](docs/screenshots/admin-events.png) | ![Create Event Modal](docs/screenshots/admin-create-modal.png) |
 
 ---
 
