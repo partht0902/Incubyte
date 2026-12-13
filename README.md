@@ -143,13 +143,14 @@ Every backend and frontend feature follows strict **Red -> Green -> Refactor**:
 3. `refactor:` / `style:` — Clean up while keeping all tests green.
 
 ### Test Report
-**Backend (`tests/unit` + `tests/integration/health.test.ts`):**
+**Backend (`npm run test:coverage` — unit + Postgres integration + concurrency):**
 ```text
-Test Suites: 8 passed, 8 total
-Tests:       61 passed, 61 total
-src/services/ coverage: 96.19% Stmts | 92.00% Branch | 100% Funcs | 96.19% Lines
+Test Suites: 13 passed, 13 total
+Tests:       82 passed, 82 total
+Overall coverage:       93.69% Stmts | 77.98% Branch | 98.66% Funcs | 93.69% Lines
+src/services/ coverage: 96.19% Stmts | 92.00% Branch | 100.0% Funcs | 96.19% Lines
 ```
-*(Full coverage table saved in [docs/coverage-backend.txt](docs/coverage-backend.txt). Integration suites in `backend/tests/integration/` run against PostgreSQL in CI and locally with Docker.)*
+*(Full coverage table saved in [docs/coverage-backend.txt](docs/coverage-backend.txt).)*
 
 **Frontend (`vitest run`):**
 ```text
