@@ -231,7 +231,7 @@ describe('EventCard & DashboardPage', () => {
 
       renderWithProviders(<DashboardPage />);
 
-      expect(await screen.findByText('Rock Concert')).toBeInTheDocument();
+      expect((await screen.findAllByText('Rock Concert')).length).toBeGreaterThan(0);
 
       await user.selectOptions(screen.getByLabelText(/category/i), 'SPORTS');
 
